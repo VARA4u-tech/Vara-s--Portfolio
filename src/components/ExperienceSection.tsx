@@ -1,6 +1,6 @@
 import SectionBlock from './SectionBlock';
 import { ScrollReveal } from './ui/ScrollReveal';
-import { useComic, useHalloween } from '@/context/ThemeContext';
+import { useComic, useHalloween, useJunglee } from '@/context/ThemeContext';
 
 const experiences = [
   {
@@ -32,6 +32,7 @@ const experiences = [
 const ExperienceSection = () => {
   const { isComic } = useComic();
   const { isHalloween } = useHalloween();
+  const { isJunglee } = useJunglee();
 
   return (
     <SectionBlock id="experience" title="Experience">
@@ -47,7 +48,9 @@ const ExperienceSection = () => {
                   ? 'border-[#888888]'
                   : isHalloween
                     ? 'border-[#FF7518]/35'
-                    : 'border-black/20'
+                    : isJunglee
+                      ? 'border-[#4B5842]/40'
+                      : 'border-black/20'
               }`}
             >
               <div
@@ -56,7 +59,9 @@ const ExperienceSection = () => {
                     ? 'md:border-[#888888]'
                     : isHalloween
                       ? 'md:border-[#FF7518]/35'
-                      : 'border-black/20'
+                      : isJunglee
+                        ? 'md:border-[#4B5842]/40'
+                        : 'border-black/20'
                 }`}
               >
                 {/* Desktop Timeline Node */}
@@ -70,7 +75,13 @@ const ExperienceSection = () => {
                         ? `-right-[6px] w-[11px] h-[11px] border border-black ${
                             isLatest ? 'bg-[#FF7518]' : 'bg-black'
                           }`
-                        : '-right-[5px] w-[9px] h-[9px] bg-black'
+                        : isJunglee
+                          ? `-right-[6px] w-[11px] h-[11px] border border-black ${
+                              isLatest
+                                ? 'bg-[#4B5842] shadow-[0_0_8px_#4B5842]'
+                                : 'bg-black'
+                            }`
+                          : '-right-[5px] w-[9px] h-[9px] bg-black'
                   }`}
                 />
                 {/* Mobile Timeline Node */}
@@ -84,7 +95,13 @@ const ExperienceSection = () => {
                         ? `-left-[6px] w-[11px] h-[11px] border border-black ${
                             isLatest ? 'bg-[#FF7518]' : 'bg-black'
                           }`
-                        : '-left-[5px] w-[9px] h-[9px] bg-black'
+                        : isJunglee
+                          ? `-left-[6px] w-[11px] h-[11px] border border-black ${
+                              isLatest
+                                ? 'bg-[#4B5842] shadow-[0_0_8px_#4B5842]'
+                                : 'bg-black'
+                            }`
+                          : '-left-[5px] w-[9px] h-[9px] bg-black'
                   }`}
                 />
 
@@ -98,13 +115,20 @@ const ExperienceSection = () => {
                       {exp.chapter}
                     </span>
                   )}
+                  {isJunglee && (
+                    <span className="font-mono text-[9px] px-2 py-0.5 font-bold uppercase tracking-wider border border-black bg-white text-black shadow-[2px_2px_0px_#4B5842]">
+                      🎋 {isLatest ? 'CURRENT FOCUS' : 'JOURNEY'}
+                    </span>
+                  )}
                   <time
                     className={`block font-mono text-xs tracking-widest uppercase ${
                       isComic
                         ? 'text-[#D9D9D9]'
                         : isHalloween
                           ? 'text-[#FF7518] font-bold'
-                          : 'text-foreground/60'
+                          : isJunglee
+                            ? 'text-[#4B5842] font-bold'
+                            : 'text-foreground/60'
                     }`}
                   >
                     {exp.period}
@@ -112,7 +136,7 @@ const ExperienceSection = () => {
                 </div>
                 <h3
                   className={`font-bold text-base md:text-lg ${
-                    isComic ? 'text-[#FFFFFF]' : ''
+                    isComic ? 'text-[#FFFFFF]' : 'text-foreground'
                   }`}
                 >
                   {exp.company}
@@ -121,7 +145,11 @@ const ExperienceSection = () => {
 
               <div
                 className={`mt-2 md:mt-0 ${
-                  isComic ? 'comic-panel-white p-5 md:p-6' : ''
+                  isComic
+                    ? 'comic-panel-white p-5 md:p-6'
+                    : isJunglee
+                      ? 'bg-white border-2 border-black p-5 md:p-6 shadow-[4px_4px_0px_#4B5842]'
+                      : ''
                 }`}
               >
                 <h4

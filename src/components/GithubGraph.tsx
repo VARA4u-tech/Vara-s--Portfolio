@@ -1,122 +1,224 @@
-import React from 'react';
+import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { GitHubCalendar } from 'react-github-calendar';
-import TiltCard from './ui/TiltCard';
-import { playHover } from '@/hooks/useSoundEffects';
-import { useComic, useHalloween } from '@/context/ThemeContext';
+import { Github, ArrowUpRight } from 'lucide-react';
+import { playClick, playHover } from '@/hooks/useSoundEffects';
+import { useComic, useHalloween, useJunglee } from '@/context/ThemeContext';
 
-const GithubGraph = () => {
+export const GithubGraph: React.FC = () => {
   const { isComic } = useComic();
   const { isHalloween } = useHalloween();
+  const { isJunglee } = useJunglee();
+
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [isOverflowing, setIsOverflowing] = useState(false);
+
+  const checkOverflow = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    setIsOverflowing(el.scrollWidth > el.clientWidth + 4);
+  }, []);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+
+    checkOverflow();
+    window.addEventListener('resize', checkOverflow, { passive: true });
+
+    // On mobile/narrow viewports, start scrolled to the latest weeks
+    const timer = window.setTimeout(() => {
+      if (el.scrollWidth > el.clientWidth) {
+        el.scrollLeft = el.scrollWidth;
+      }
+      checkOverflow();
+    }, 350);
+
+    return () => {
+      window.removeEventListener('resize', checkOverflow);
+      window.clearTimeout(timer);
+    };
+  }, [checkOverflow]);
+
+  const calendarTheme = isJunglee
+    ? {
+        light: ['#ECEBE4', '#C2B8A3', '#8A9A86', '#4B5842', '#2D3A29'],
+        dark: ['#ECEBE4', '#C2B8A3', '#8A9A86', '#4B5842', '#2D3A29'],
+      }
+    : isHalloween
+      ? {
+          light: ['#1A1A1A', '#5C2604', '#A34300', '#DE5D07', '#FF7518'],
+          dark: ['#1A1A1A', '#5C2604', '#A34300', '#DE5D07', '#FF7518'],
+        }
+      : isComic
+        ? {
+            light: ['#F0F0F0', '#D9D9D9', '#888888', '#B58B32', '#D9B45B'],
+            dark: ['#F0F0F0', '#D9D9D9', '#888888', '#B58B32', '#D9B45B'],
+          }
+        : {
+            light: ['#EFEFEF', '#9BE9A8', '#40C463', '#30A14E', '#216E39'],
+            dark: ['#EFEFEF', '#9BE9A8', '#40C463', '#30A14E', '#216E39'],
+          };
+
+  const cardSurface = isComic
+    ? 'border-[#171717] bg-[#FFFFFF] text-[#171717] shadow-[6px_6px_0px_#D9B45B]'
+    : isHalloween
+      ? 'border-black bg-[#0E0E0E] text-[#F5F5F5] shadow-[6px_6px_0px_#FF7518] hover:border-[#FF7518]'
+      : isJunglee
+        ? 'border-[#2D3A29] bg-[#FBFBF8] text-[#1A1A1A] shadow-[6px_6px_0px_#8A9A86] hover:border-[#4B5842]'
+        : 'border-black bg-white text-black shadow-[6px_6px_0px_rgba(0,0,0,1)]';
+
+  const headerDivider = isComic
+    ? 'border-[#171717]/15'
+    : isHalloween
+      ? 'border-[#FF7518]/25'
+      : isJunglee
+        ? 'border-[#2D3A29]/15'
+        : 'border-black/15';
+
+  const badgeIconStyle = isComic
+    ? 'bg-[#171717] text-[#D9B45B] border-[#171717]'
+    : isHalloween
+      ? 'bg-[#1A1A1A] text-[#FF7518] border-[#FF7518]'
+      : isJunglee
+        ? 'bg-[#2D3A29] text-[#FBFBF8] border-[#2D3A29]'
+        : 'bg-black text-white border-black';
+
+  const handleLinkStyle = isComic
+    ? 'border-[#171717] bg-[#F5F5F5] text-[#171717] hover:bg-[#D9B45B]'
+    : isHalloween
+      ? 'border-[#FF7518]/70 bg-[#161616] text-[#FF7518] hover:bg-[#FF7518] hover:text-black'
+      : isJunglee
+        ? 'border-[#2D3A29]/45 bg-[#F3F5F0] text-[#2D3A29] hover:bg-[#2D3A29] hover:text-[#FBFBF8]'
+        : 'border-black bg-white text-black hover:bg-black hover:text-white';
 
   return (
-    <div className="w-full">
-      <TiltCard
-        className="w-full max-w-4xl mx-auto hidden md:block"
-        maxTilt={8}
-        perspective={1500}
-        scale={1.02}
-      >
-        <GraphContent isComic={isComic} isHalloween={isHalloween} />
-      </TiltCard>
+    <div className="w-full max-w-5xl mx-auto">
+      <style>{`
+        .gh-minimal-scroll {
+          scrollbar-width: thin;
+          scrollbar-color: ${
+            isJunglee
+              ? '#8A9A86 transparent'
+              : isHalloween
+                ? '#FF7518 transparent'
+                : isComic
+                  ? '#D9B45B transparent'
+                  : '#171717 transparent'
+          };
+        }
+        .gh-minimal-scroll::-webkit-scrollbar {
+          height: 5px;
+        }
+        .gh-minimal-scroll::-webkit-scrollbar-track {
+          background: transparent;
+        }
+        .gh-minimal-scroll::-webkit-scrollbar-thumb {
+          background: ${
+            isJunglee
+              ? '#8A9A86'
+              : isHalloween
+                ? '#FF7518'
+                : isComic
+                  ? '#D9B45B'
+                  : '#171717'
+          };
+          border-radius: 0px;
+        }
+        .gh-minimal-scroll svg rect {
+          transition: opacity 160ms ease;
+        }
+        .gh-minimal-scroll svg rect:hover {
+          opacity: 0.78;
+        }
+      `}</style>
 
-      {/* Static version for mobile/tablet without tilt for stability */}
-      <div className="md:hidden w-full">
-        <GraphContent isMobile isComic={isComic} isHalloween={isHalloween} />
+      <div
+        className={`border-2 p-5 sm:p-7 md:p-8 transition-colors duration-300 rounded-none ${cardSurface}`}
+      >
+        {/* Single Minimalist Header */}
+        <div
+          className={`flex flex-wrap items-center justify-between gap-4 pb-5 mb-6 border-b ${headerDivider}`}
+        >
+          <div className="flex items-center gap-3">
+            <div className={`p-2 border shrink-0 ${badgeIconStyle}`}>
+              <Github className="w-4 h-4" />
+            </div>
+            <div>
+              <h3
+                className={`font-mono text-sm sm:text-base font-black uppercase tracking-wider ${
+                  isHalloween ? 'text-white' : 'text-[#171717]'
+                }`}
+              >
+                Contribution Graph
+              </h3>
+              <p
+                className={`font-mono text-[11px] mt-0.5 ${
+                  isHalloween
+                    ? 'text-[#A0A0A0]'
+                    : isComic
+                      ? 'text-[#666666]'
+                      : isJunglee
+                        ? 'text-[#4B5842]/80'
+                        : 'text-black/55'
+                }`}
+              >
+                Last 12 months of public commits
+              </p>
+            </div>
+          </div>
+
+          <a
+            href="https://github.com/VARA4u-tech"
+            target="_blank"
+            rel="noopener noreferrer"
+            onMouseEnter={playHover}
+            onClick={playClick}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 border font-mono text-[11px] font-bold uppercase tracking-wider transition-colors duration-200 ${handleLinkStyle}`}
+          >
+            <span>@VARA4u-tech</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </a>
+        </div>
+
+        {/* Clean Uncluttered Calendar */}
+        <div
+          ref={scrollRef}
+          className="gh-minimal-scroll w-full overflow-x-auto pb-2"
+        >
+          <div className="min-w-[700px] flex justify-start md:justify-center">
+            <GitHubCalendar
+              username="VARA4u-tech"
+              colorScheme={isHalloween ? 'dark' : 'light'}
+              style={{
+                fontFamily: 'monospace',
+                width: '100%',
+              }}
+              theme={calendarTheme}
+              blockRadius={isJunglee ? 2 : isComic ? 0 : 1}
+              blockSize={11}
+              blockMargin={3.5}
+              fontSize={11}
+            />
+          </div>
+        </div>
+
+        {/* Subtle Mobile Scroll Hint (hidden on desktop where full year fits) */}
+        {isOverflowing && (
+          <p
+            className={`mt-2 text-right font-mono text-[10px] uppercase tracking-widest md:hidden ${
+              isHalloween
+                ? 'text-[#888888]'
+                : isJunglee
+                  ? 'text-[#4B5842]/70'
+                  : 'text-black/45'
+            }`}
+          >
+            Swipe horizontally →
+          </p>
+        )}
       </div>
     </div>
   );
 };
-
-const GraphContent = ({
-  isMobile,
-  isComic,
-  isHalloween,
-}: {
-  isMobile?: boolean;
-  isComic?: boolean;
-  isHalloween?: boolean;
-}) => (
-  <div
-    onMouseEnter={!isMobile ? playHover : undefined}
-    className={`border-4 p-4 md:p-8 transition-all duration-300 ${
-      isComic
-        ? 'border-[#D9D9D9] bg-[#FFFFFF] text-[#171717] shadow-[5px_5px_0px_#B58B32] md:shadow-[8px_8px_0px_#D9B45B]'
-        : isHalloween
-          ? 'border-black bg-white text-black shadow-[4px_4px_0px_0px_#FF7518] md:shadow-[8px_8px_0px_0px_#FF7518]'
-          : 'border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] md:shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]'
-    }`}
-  >
-    <div
-      className={`flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 border-b-2 pb-4 ${
-        isComic ? 'border-[#171717]' : 'border-black'
-      }`}
-    >
-      <h3 className="font-mono text-xl font-bold uppercase tracking-tighter text-[#171717]">
-        GitHub Activity_
-      </h3>
-      <div
-        className={`flex items-center gap-2 font-mono text-[10px] uppercase ${
-          isComic ? 'text-[#888888]' : 'text-black/50'
-        }`}
-      >
-        <span
-          className={`w-2 h-2 ${
-            isComic
-              ? 'bg-[#D9B45B]'
-              : isHalloween
-                ? 'bg-[#FF7518] animate-pulse'
-                : 'bg-green-500 animate-pulse'
-          }`}
-        />
-        Synced with GitHub Server
-      </div>
-    </div>
-
-    <div className="relative group/scroll">
-      <div className="flex justify-start md:justify-center overflow-x-auto pb-4 scrollbar-hide snap-x cursor-grab active:cursor-grabbing">
-        <div className="min-w-[600px] md:min-w-0 transition-transform">
-          <GitHubCalendar
-            username="VARA4u-tech"
-            colorScheme="light"
-            style={{
-              fontFamily: 'monospace',
-            }}
-            theme={{
-              light: isComic
-                ? ['#D9D9D9', '#888888', '#171717', '#B58B32', '#D9B45B']
-                : isHalloween
-                  ? ['#f3f4f6', '#fed7aa', '#fdba74', '#fb923c', '#ff7518']
-                  : ['#e5e5e5', '#a3a3a3', '#737373', '#404040', '#171717'],
-            }}
-            blockSize={isMobile ? 10 : 12}
-            blockMargin={isMobile ? 3 : 4}
-            fontSize={isMobile ? 10 : 12}
-          />
-        </div>
-      </div>
-
-      {/* Mobile Scroll Hint */}
-      <div
-        className={`md:hidden flex items-center justify-center gap-2 mt-2 text-[10px] font-mono uppercase ${
-          isComic ? 'text-[#888888]' : 'text-black/40'
-        }`}
-      >
-        <span>← Swipe to view →</span>
-      </div>
-    </div>
-
-    <div
-      className={`mt-6 flex items-center justify-between font-mono text-[10px] uppercase ${
-        isComic ? 'text-[#888888]' : 'text-black/60'
-      }`}
-    >
-      <div className="flex items-center gap-4">
-        <span>Total Contributions:</span>
-        <span className="font-black text-[#171717]">1.2K+</span>
-      </div>
-      <div className="hidden sm:block">// Real-time contributions</div>
-    </div>
-  </div>
-);
 
 export default GithubGraph;

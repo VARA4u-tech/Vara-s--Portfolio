@@ -8,7 +8,7 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import { ArrowUpRight, Award } from 'lucide-react';
-import { useComic, useHalloween } from '@/context/ThemeContext';
+import { useComic, useHalloween, useJunglee } from '@/context/ThemeContext';
 import { playClick, playHover } from '@/hooks/useSoundEffects';
 
 type Category = 'All' | 'Hackathon' | 'Bootcamp' | 'Workshop' | 'Internship';
@@ -123,6 +123,7 @@ const CATEGORIES: Category[] = [
 const AchievementsSection = () => {
   const { isComic } = useComic();
   const { isHalloween } = useHalloween();
+  const { isJunglee } = useJunglee();
   const [active, setActive] = useState<Category>('All');
 
   const filtered =
@@ -135,26 +136,40 @@ const AchievementsSection = () => {
       {/* ── Top bar ──────────────────────────────────────────────── */}
       <div
         className={`mb-8 pb-6 border-b-2 space-y-4 ${
-          isComic ? 'border-[#888888]/50' : 'border-black/10'
+          isComic
+            ? 'border-[#888888]/50'
+            : isJunglee
+              ? 'border-black/10'
+              : 'border-black/10'
         }`}
       >
         {/* Stats row */}
         <div className="flex items-center gap-3">
           <Award
             className={`w-4 h-4 shrink-0 ${
-              isComic ? 'text-[#D9B45B]' : isHalloween ? 'text-[#FF7518]' : ''
+              isComic
+                ? 'text-[#D9B45B]'
+                : isHalloween
+                  ? 'text-[#FF7518]'
+                  : isJunglee
+                    ? 'text-[#4B5842]'
+                    : ''
             }`}
           />
           <span
             className={`font-mono text-xs sm:text-sm font-bold tracking-widest uppercase ${
-              isComic ? 'text-[#FFFFFF]' : ''
+              isComic ? 'text-[#FFFFFF]' : 'text-foreground'
             }`}
           >
             {achievements.length} Certificates
           </span>
           <span
             className={`font-mono text-xs ${
-              isComic ? 'text-[#888888]' : 'text-foreground/40'
+              isComic
+                ? 'text-[#888888]'
+                : isJunglee
+                  ? 'text-[#4B5842]/70'
+                  : 'text-foreground/40'
             }`}
           >
             / {filtered.length} shown
@@ -177,12 +192,16 @@ const AchievementsSection = () => {
                     ? 'bg-[#D9B45B] text-[#171717] font-black border-[#FFFFFF] shadow-[3px_3px_0px_#B58B32]'
                     : isHalloween
                       ? 'bg-black text-[#FF7518] font-black border-[#FF7518] shadow-[3px_3px_0px_0px_#FF7518]'
-                      : 'bg-black text-white border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,0.25)]'
+                      : isJunglee
+                        ? 'bg-black text-[#8A9A86] font-black border-[#4B5842] shadow-[3px_3px_0px_0px_#4B5842]'
+                        : 'bg-black text-white border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,0.25)]'
                   : isComic
                     ? 'bg-[#171717] text-[#D9D9D9] border-[#888888] hover:border-[#D9B45B] hover:text-[#FFFFFF] hover:shadow-[3px_3px_0px_#B58B32]'
                     : isHalloween
                       ? 'bg-transparent text-foreground border-black/30 hover:border-[#FF7518] hover:text-[#FF7518] hover:shadow-[3px_3px_0px_0px_#FF7518]'
-                      : 'bg-transparent text-foreground border-black/25 hover:border-black hover:shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]'
+                      : isJunglee
+                        ? 'bg-transparent text-foreground border-black/30 hover:border-[#4B5842] hover:text-[#4B5842] hover:shadow-[3px_3px_0px_0px_#4B5842]'
+                        : 'bg-transparent text-foreground border-black/25 hover:border-black hover:shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]'
               }`}
             >
               {cat}
@@ -212,7 +231,9 @@ const AchievementsSection = () => {
                     ? 'border-[#888888] focus-visible:ring-[#D9B45B]'
                     : isHalloween
                       ? 'border-black hover:border-[#FF7518] focus-visible:ring-[#FF7518]'
-                      : 'border-black focus-visible:ring-black'
+                      : isJunglee
+                        ? 'border-black hover:border-[#4B5842] focus-visible:ring-[#4B5842]'
+                        : 'border-black focus-visible:ring-black'
                 }`}
               >
                 {/* ── Hover slide fill (desktop only) */}
@@ -248,7 +269,9 @@ const AchievementsSection = () => {
                         ? 'border-[#D9B45B]'
                         : isHalloween
                           ? 'border-[#FF7518]'
-                          : 'border-black'
+                          : isJunglee
+                            ? 'border-[#4B5842]'
+                            : 'border-black'
                     }`}
                   />
                 </div>
@@ -259,7 +282,11 @@ const AchievementsSection = () => {
                 ════════════════════════════════════ */}
                 <div
                   className={`flex sm:hidden items-start gap-3 px-4 py-4 transition-colors ${
-                    isComic ? 'active:bg-[#D9D9D9]/10' : 'active:bg-black/5'
+                    isComic
+                      ? 'active:bg-[#D9D9D9]/10'
+                      : isJunglee
+                        ? 'active:bg-[#4B5842]/10'
+                        : 'active:bg-black/5'
                   }`}
                 >
                   {/* Thumbnail */}
@@ -284,14 +311,20 @@ const AchievementsSection = () => {
                         className={`text-[9px] font-mono font-black px-1.5 py-0.5 leading-none ${
                           isComic
                             ? 'bg-[#D9B45B] text-[#171717]'
-                            : 'bg-black text-white'
+                            : isJunglee
+                              ? 'bg-black text-[#8A9A86]'
+                              : 'bg-black text-white'
                         }`}
                       >
                         {item.category.toUpperCase()}
                       </span>
                       <span
                         className={`font-mono text-[9px] tracking-widest uppercase ${
-                          isComic ? 'text-[#888888]' : 'text-foreground/40'
+                          isComic
+                            ? 'text-[#888888]'
+                            : isJunglee
+                              ? 'text-[#4B5842]'
+                              : 'text-foreground/40'
                         }`}
                       >
                         {item.date}
@@ -299,7 +332,7 @@ const AchievementsSection = () => {
                     </div>
                     <h3
                       className={`font-black text-sm leading-snug tracking-tight mb-0.5 line-clamp-2 ${
-                        isComic ? 'text-[#FFFFFF]' : ''
+                        isComic ? 'text-[#FFFFFF]' : 'text-foreground'
                       }`}
                     >
                       {item.title}
@@ -316,7 +349,11 @@ const AchievementsSection = () => {
                   {/* Arrow */}
                   <ArrowUpRight
                     className={`w-4 h-4 mt-1 shrink-0 ${
-                      isComic ? 'text-[#D9B45B]' : 'text-foreground/25'
+                      isComic
+                        ? 'text-[#D9B45B]'
+                        : isJunglee
+                          ? 'text-[#4B5842]'
+                          : 'text-foreground/25'
                     }`}
                   />
                 </div>
@@ -331,7 +368,9 @@ const AchievementsSection = () => {
                     className={`font-mono text-xs font-bold transition-colors duration-300 w-6 shrink-0 select-none ${
                       isComic
                         ? 'text-[#D9B45B] group-hover:text-[#171717]'
-                        : 'text-foreground/25 group-hover:text-white/30'
+                        : isJunglee
+                          ? 'text-[#4B5842] group-hover:text-[#8A9A86]'
+                          : 'text-foreground/25 group-hover:text-white/30'
                     }`}
                   >
                     {String(idx + 1).padStart(2, '0')}
@@ -344,7 +383,9 @@ const AchievementsSection = () => {
                         ? 'bg-[#D9D9D9] text-[#171717] group-hover:bg-[#D9B45B]'
                         : isHalloween
                           ? 'bg-black text-white group-hover:bg-[#FF7518] group-hover:text-black'
-                          : 'bg-black text-white'
+                          : isJunglee
+                            ? 'bg-black text-white group-hover:bg-[#4B5842] group-hover:text-white'
+                            : 'bg-black text-white'
                     }`}
                   >
                     {item.category.toUpperCase()}
@@ -388,7 +429,9 @@ const AchievementsSection = () => {
                     className={`font-mono text-[10px] tracking-widest uppercase transition-colors duration-300 shrink-0 ${
                       isComic
                         ? 'text-[#888888] group-hover:text-[#171717]'
-                        : 'text-foreground/35 group-hover:text-white/40'
+                        : isJunglee
+                          ? 'text-[#4B5842] group-hover:text-white/80'
+                          : 'text-foreground/35 group-hover:text-white/40'
                     }`}
                   >
                     {item.date}
@@ -401,7 +444,9 @@ const AchievementsSection = () => {
                         ? 'text-[#D9B45B] group-hover:text-[#171717]'
                         : isHalloween
                           ? 'text-foreground/35 group-hover:text-[#FF7518]'
-                          : 'text-foreground/25 group-hover:text-white'
+                          : isJunglee
+                            ? 'text-[#4B5842] group-hover:text-[#8A9A86]'
+                            : 'text-foreground/25 group-hover:text-white'
                     }`}
                   />
                 </div>
@@ -415,7 +460,9 @@ const AchievementsSection = () => {
                   ? 'border-2 sm:border-4 border-[#171717] bg-[#FFFFFF] text-[#171717] shadow-[8px_8px_0px_0px_#B58B32] sm:shadow-[16px_16px_0px_0px_#D9B45B]'
                   : isHalloween
                     ? 'border-2 sm:border-4 border-black bg-white shadow-[8px_8px_0px_0px_#FF7518] sm:shadow-[16px_16px_0px_0px_#FF7518]'
-                    : 'border-2 sm:border-4 border-black bg-white shadow-[8px_8px_0px_0px_rgba(0,0,0,0.6)] sm:shadow-[20px_20px_0px_0px_rgba(0,0,0,0.85)]'
+                    : isJunglee
+                      ? 'border-2 sm:border-4 border-black bg-white shadow-[8px_8px_0px_0px_#4B5842] sm:shadow-[16px_16px_0px_0px_#4B5842]'
+                      : 'border-2 sm:border-4 border-black bg-white shadow-[8px_8px_0px_0px_rgba(0,0,0,0.6)] sm:shadow-[20px_20px_0px_0px_rgba(0,0,0,0.85)]'
               }`}
             >
               <DialogTitle className="sr-only">{item.title}</DialogTitle>
@@ -441,8 +488,10 @@ const AchievementsSection = () => {
 
                 {/* Details sidebar */}
                 <div
-                  className={`md:w-72 p-4 sm:p-6 border-t-2 md:border-t-0 md:border-l-4 flex flex-col justify-between bg-[#FFFFFF] ${
-                    isComic ? 'border-[#171717] text-[#171717]' : 'border-black'
+                  className={`md:w-72 p-4 sm:p-6 border-t-2 md:border-t-0 md:border-l-4 flex flex-col justify-between ${
+                    isComic
+                      ? 'bg-[#FFFFFF] border-[#171717] text-[#171717]'
+                      : 'bg-[#FFFFFF] border-black'
                   }`}
                 >
                   <div>
@@ -453,21 +502,31 @@ const AchievementsSection = () => {
                             ? 'bg-[#D9B45B] text-[#171717] border border-[#171717]'
                             : isHalloween
                               ? 'bg-black text-[#FF7518] border border-[#FF7518]'
-                              : 'bg-black text-white'
+                              : isJunglee
+                                ? 'bg-black text-[#8A9A86] border border-[#4B5842]'
+                                : 'bg-black text-white'
                         }`}
                       >
                         {item.category.toUpperCase()}
                       </span>
                       <span
                         className={`font-mono text-xs font-bold ${
-                          isComic ? 'text-[#888888]' : 'text-foreground/30'
+                          isComic
+                            ? 'text-[#888888]'
+                            : isJunglee
+                              ? 'text-[#4B5842]'
+                              : 'text-foreground/30'
                         }`}
                       >
                         {String(idx + 1).padStart(2, '0')}
                       </span>
                     </div>
 
-                    <h2 className="font-black text-lg sm:text-xl leading-tight mb-2 tracking-tight text-[#171717]">
+                    <h2
+                      className={`font-black text-lg sm:text-xl leading-tight mb-2 tracking-tight ${
+                        isComic ? 'text-[#171717]' : 'text-[#171717]'
+                      }`}
+                    >
                       {item.title}
                     </h2>
                     <p
@@ -483,7 +542,9 @@ const AchievementsSection = () => {
                           ? 'text-[#B58B32] font-bold'
                           : isHalloween
                             ? 'text-[#FF7518] font-bold'
-                            : 'text-foreground/35'
+                            : isJunglee
+                              ? 'text-[#4B5842] font-bold'
+                              : 'text-foreground/35'
                       }`}
                     >
                       {item.date}
@@ -499,21 +560,31 @@ const AchievementsSection = () => {
 
                   <div
                     className={`mt-4 sm:mt-6 pt-4 border-t-2 flex items-center justify-between ${
-                      isComic ? 'border-[#D9D9D9]' : 'border-black/10'
+                      isComic
+                        ? 'border-[#D9D9D9]'
+                        : isJunglee
+                          ? 'border-[#4B5842]/30'
+                          : 'border-black/10'
                     }`}
                   >
                     <span
                       className={`font-mono text-xs px-3 py-1.5 inline-block font-bold tracking-wider ${
                         isComic
                           ? 'bg-[#171717] text-[#D9B45B]'
-                          : 'bg-black text-white'
+                          : isJunglee
+                            ? 'bg-black text-[#8A9A86] border border-black'
+                            : 'bg-black text-white'
                       }`}
                     >
                       {item.tag}
                     </span>
                     <span
                       className={`font-mono text-[10px] uppercase tracking-widest ${
-                        isComic ? 'text-[#888888]' : 'text-foreground/30'
+                        isComic
+                          ? 'text-[#888888]'
+                          : isJunglee
+                            ? 'text-[#4B5842]'
+                            : 'text-foreground/30'
                       }`}
                     >
                       Certificate

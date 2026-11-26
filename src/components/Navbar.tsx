@@ -3,7 +3,7 @@ import { playClick, playHover } from '@/hooks/useSoundEffects';
 import { useLenis } from 'lenis/react';
 import ThemeSelector from './ThemeSelector';
 import PreferencesPopover from './PreferencesPopover';
-import { useComic, useHalloween } from '@/context/ThemeContext';
+import { useComic, useHalloween, useJunglee } from '@/context/ThemeContext';
 import { gsap, ScrollTrigger } from '@/lib/gsap';
 import { useGSAPContext } from '@/hooks/useGSAPContext';
 
@@ -22,6 +22,7 @@ const Navbar = () => {
   const [open, setOpen] = useState(false);
   const { isComic } = useComic();
   const { isHalloween } = useHalloween();
+  const { isJunglee } = useJunglee();
   const lenis = useLenis();
   const navRef = useRef<HTMLElement>(null);
 
@@ -100,16 +101,26 @@ const Navbar = () => {
     <nav
       ref={navRef}
       className={`fixed top-0 left-0 right-0 z-50 py-6 bg-background/80 backdrop-blur-sm cursor-pointer lg:cursor-pointer ${
-        isHalloween ? 'border-b border-[#FF7518]/35' : ''
+        isJunglee
+          ? 'border-b border-[#4B5842]/35'
+          : isHalloween
+            ? 'border-b border-[#FF7518]/35'
+            : ''
       }`}
     >
       <div className="max-w-6xl mx-auto px-6 flex flex-col lg:grid lg:grid-cols-[auto_1fr_auto] items-center lg:gap-4 w-full relative">
-        {/* Comic Edition Brand Plate (Desktop Left, 2xl+ or aligned cleanly in grid) */}
+        {/* Edition Brand Plate (Desktop Left) */}
         <div className="hidden lg:flex items-center shrink-0">
           {isComic && (
             <span className="hidden xl:inline-flex comic-badge-dark text-[9px] px-2.5 py-1 tracking-widest select-none">
               <span className="text-[#D9B45B]">◆</span>
               <span>VARA PRESS</span>
+            </span>
+          )}
+          {isJunglee && (
+            <span className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 text-[9px] font-mono font-bold tracking-widest border border-black bg-white text-black shadow-[2px_2px_0px_#4B5842] select-none">
+              <span>🎋</span>
+              <span>ZEN BOTANICAL</span>
             </span>
           )}
         </div>
@@ -121,7 +132,11 @@ const Navbar = () => {
               <a
                 href={link.href}
                 className={`nav-link px-2 xl:px-3 py-1 active:opacity-50 transition-all whitespace-nowrap ${
-                  isHalloween ? 'hover:text-[#FF7518]' : ''
+                  isJunglee
+                    ? 'hover:text-[#4B5842]'
+                    : isHalloween
+                      ? 'hover:text-[#FF7518]'
+                      : ''
                 }`}
                 onClick={(e) => {
                   playClick();
@@ -144,7 +159,9 @@ const Navbar = () => {
                       ? 'text-[#888888]'
                       : isHalloween
                         ? 'text-[#FF7518]/65'
-                        : 'text-foreground/60'
+                        : isJunglee
+                          ? 'text-[#4B5842]/60'
+                          : 'text-foreground/60'
                   }`}
                 >
                   |
@@ -195,7 +212,11 @@ const Navbar = () => {
                 key={link.href}
                 href={link.href}
                 className={`nav-link text-sm tracking-[0.3em] active:scale-95 transition-all ${
-                  isHalloween ? 'hover:text-[#FF7518]' : ''
+                  isHalloween
+                    ? 'hover:text-[#FF7518]'
+                    : isJunglee
+                      ? 'hover:text-[#4B5842]'
+                      : ''
                 }`}
                 onClick={(e) => {
                   playClick();

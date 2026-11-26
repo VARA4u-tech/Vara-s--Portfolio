@@ -1,5 +1,11 @@
 import { useState, useEffect, useRef, lazy, Suspense } from 'react';
-import { motion, useScroll, useTransform, type Variants } from 'framer-motion';
+import {
+  motion,
+  AnimatePresence,
+  useScroll,
+  useTransform,
+  type Variants,
+} from 'framer-motion';
 import { playClick, playHover } from '@/hooks/useSoundEffects';
 import { useScrambleText } from '@/hooks/useScrambleText';
 import {
@@ -19,15 +25,18 @@ import { PROJECT_COUNT } from '@/data/projects';
 import { gsap } from '@/lib/gsap';
 import { useGSAPContext } from '@/hooks/useGSAPContext';
 import { useMatrixRain } from '@/hooks/useMatrixRain';
+import { useZenInkRain } from '@zen-private/useZenInkRain';
 import { useParticleAssembly } from '@/hooks/useParticleAssembly';
 import { useTypewriter } from '@/hooks/useTypewriter';
 const ResumeModal = lazy(() => import('./ResumeModal'));
-import { useHalloween, useComic } from '@/context/ThemeContext';
+import { useHalloween, useComic, useJunglee } from '@/context/ThemeContext';
 import SpiderWeb from './halloween/SpiderWeb';
 import GraveyardTrees from './halloween/GraveyardTrees';
 import ComicBurst from './comic/ComicBurst';
 import ComicSpeechBubble from './comic/ComicSpeechBubble';
 import ComicActionLines from './comic/ComicActionLines';
+import ZenBambooGrove from '@zen-private/ZenBambooGrove';
+import ZenHeroDecor from '@zen-private/ZenHeroDecor';
 
 const roles = [
   'Full Stack Developer',
@@ -51,11 +60,14 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
 const HeroSection = () => {
   const { isHalloween } = useHalloween();
   const { isComic } = useComic();
+  const { isJunglee } = useJunglee();
   const [isResumeOpen, setIsResumeOpen] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const assembleCanvasRef = useRef<HTMLCanvasElement>(null);
   const heroRef = useRef<HTMLElement>(null);
   const nameRef = useRef<HTMLHeadingElement>(null);
+  const hasMountedRef = useRef(false);
+  const [zenRoleIndex, setZenRoleIndex] = useState(0);
 
   // Scramble for hero name — fires after pixel assembly settles
   const { ref: scrambleLine1Ref, scramble: scrambleLine1 } =
@@ -69,17 +81,146 @@ const HeroSection = () => {
   const opacity = useTransform(scrollY, [0, 300], [1, 0]);
 
   // ── Pixel Particle Assembly — hero name flies in from screen edges ──
-  useParticleAssembly(assembleCanvasRef, nameRef, scrambleLine1, scrambleLine2);
+  // Disabled in Zen Botanical (name appears via calm ink-reveal GSAP instead)
+  useParticleAssembly(
+    assembleCanvasRef,
+    nameRef,
+    scrambleLine1,
+    scrambleLine2,
+    !isJunglee,
+  );
+
+  // Calm crossfading role cycle for Zen Botanical (replaces terminal typewriter)
+  useEffect(() => {
+    if (!isJunglee) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const id = setInterval(() => {
+      setZenRoleIndex((prev) => (prev + 1) % roles.length);
+    }, 4200);
+    return () => clearInterval(id);
+  }, [isJunglee]);
 
   // ── GSAP Hero Entrance Timeline ──
   useGSAPContext(
     () => {
-      // On mobile/tablet: skip the 1.65s wait (no particle assembly)
-      // On desktop: wait for particle assembly to finish (~1.6s)
       const isMobileOrTablet = window.innerWidth <= 1024;
+      const isInitialLoad = !hasMountedRef.current;
+      hasMountedRef.current = true;
+
+      // Respect reduced motion immediately
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        gsap.set(
+          '.zen-hero-badge, .gsap-name-line, .gsap-role, .gsap-tag, .gsap-social, .gsap-resume, .gsap-corner, .gsap-chevron',
+          { opacity: 1, y: 0, scale: 1 },
+        );
+        return;
+      }
+
+      // ── ZEN BOTANICAL: Unhurried ink-on-washi entrance ────────────────────────
+      // Pure GPU-composited transforms & opacity only (no heavy blur filters).
+      // Valid GSAP eases ('power2.out', 'sine.out'). Immediate when switching themes.
+      if (isJunglee) {
+        const zenDelay = isInitialLoad ? (isMobileOrTablet ? 0.35 : 0.9) : 0.08;
+        const tl = gsap.timeline({ delay: zenDelay });
+
+        // ① Lead badge settles softly
+        tl.fromTo(
+          '.zen-hero-badge',
+          { opacity: 0, y: 10 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.95,
+            ease: 'power2.out',
+            force3D: true,
+          },
+        );
+
+        // ② Name lines — calm ink emergence, gentle upward settle
+        tl.fromTo(
+          '.gsap-name-line',
+          { opacity: 0, y: 14, scale: 0.985 },
+          {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            stagger: 0.24,
+            duration: 1.15,
+            ease: 'power2.out',
+            force3D: true,
+            clearProps: 'transform',
+          },
+          '-=0.65',
+        );
+
+        // ③ Role subtitle — breathes into place
+        tl.fromTo(
+          '.gsap-role',
+          { opacity: 0, y: 8 },
+          { opacity: 1, y: 0, duration: 0.9, ease: 'sine.out', force3D: true },
+          '-=0.7',
+        );
+
+        // ④ Tech tags — unhurried ripple across the row
+        tl.fromTo(
+          '.gsap-tag',
+          { opacity: 0, y: 10 },
+          {
+            opacity: 1,
+            y: 0,
+            stagger: 0.07,
+            duration: 0.75,
+            ease: 'power2.out',
+            force3D: true,
+            clearProps: 'opacity,transform',
+          },
+          '-=0.5',
+        );
+
+        // ⑤ Social icons — quiet group rise
+        tl.fromTo(
+          '.gsap-social',
+          { opacity: 0, y: 8 },
+          {
+            opacity: 1,
+            y: 0,
+            stagger: 0.06,
+            duration: 0.7,
+            ease: 'power2.out',
+            force3D: true,
+            clearProps: 'transform',
+          },
+          '-=0.45',
+        );
+
+        // ⑥ Resume CTAs
+        tl.fromTo(
+          '.gsap-resume',
+          { opacity: 0, y: 10 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.85,
+            ease: 'power2.out',
+            force3D: true,
+          },
+          '-=0.4',
+        );
+
+        // ⑦ Corner metadata & scroll indicator
+        tl.fromTo(
+          '.gsap-corner, .gsap-chevron',
+          { opacity: 0 },
+          { opacity: 1, stagger: 0.12, duration: 1.0, ease: 'sine.out' },
+          '-=0.55',
+        );
+
+        return;
+      }
+
+      // ── ALL OTHER THEMES: Original punchy timeline ────────────────────────────
       const tl = gsap.timeline({ delay: isMobileOrTablet ? 0.4 : 1.65 });
 
-      // Typewriter container
       tl.from('.gsap-role', {
         opacity: 0,
         y: 20,
@@ -87,7 +228,6 @@ const HeroSection = () => {
         ease: 'power3.out',
       });
 
-      // Tech tags stagger — use opacity+y only (no scale on flex span children)
       tl.from(
         '.gsap-tag',
         {
@@ -101,7 +241,6 @@ const HeroSection = () => {
         '-=0.3',
       );
 
-      // Social icons pop in
       tl.from(
         '.gsap-social',
         {
@@ -114,14 +253,12 @@ const HeroSection = () => {
         '-=0.2',
       );
 
-      // Resume button slides up
       tl.from(
         '.gsap-resume',
         { opacity: 0, y: 30, duration: 0.6, ease: 'power3.out' },
         '-=0.3',
       );
 
-      // Corner decorations
       tl.from(
         '.gsap-corner',
         {
@@ -133,18 +270,20 @@ const HeroSection = () => {
         '-=0.5',
       );
 
-      // Scroll chevron
       tl.from('.gsap-chevron', { opacity: 0, y: -10, duration: 0.6 }, '-=0.3');
     },
     heroRef,
-    [],
+    [isJunglee],
   );
 
   // Typewriter effect
   const { displayText, cursorVisible } = useTypewriter(roles);
 
-  // Matrix-style rain effect — runs on all screen sizes with perf tiering
-  useMatrixRain(canvasRef);
+  // Matrix-style rain effect — disabled in Zen Botanical (replaced by water ripples & mist)
+  useMatrixRain(canvasRef, !isJunglee);
+
+  // Zen pond ripples & mist — takes over the canvas in Zen Botanical mode
+  useZenInkRain(canvasRef, isJunglee);
 
   // Keep itemVariants for any remaining Framer Motion elements
   const itemVariants: Variants = {
@@ -165,11 +304,13 @@ const HeroSection = () => {
       ref={heroRef}
       className="min-h-screen flex flex-col justify-center items-center relative px-6 overflow-hidden pb-12"
     >
-      {/* Matrix rain background */}
+      {/* Background canvas: matrix rain (classic/halloween/comic) OR zen ink rain */}
       <motion.canvas
         ref={canvasRef}
         style={{ y: y1 }}
-        className="matrix-rain-canvas absolute inset-0 z-0 pointer-events-none opacity-60"
+        className={`absolute inset-0 z-0 pointer-events-none ${
+          isJunglee ? 'opacity-100' : 'opacity-60 matrix-rain-canvas'
+        }`}
         aria-hidden="true"
       />
 
@@ -185,6 +326,7 @@ const HeroSection = () => {
         }}
       />
 
+      {/* Halloween corner spider webs */}
       {isHalloween && (
         <div className="pointer-events-none">
           <SpiderWeb position="top-left" size={130} />
@@ -192,9 +334,12 @@ const HeroSection = () => {
         </div>
       )}
 
-      {/* Top-left code comment */}
-      <div className="gsap-corner absolute top-28 left-6 md:left-10 z-10 hidden md:block">
-        <p className="font-mono text-xs text-foreground/90 leading-relaxed font-medium">
+      {/* Zen Botanical hero decorations: Ensō circle + ink branches + reed horizon */}
+      <ZenHeroDecor />
+
+      {/* Top-left code comment — positioned cleanly below navbar with zero headline overlap */}
+      <div className="gsap-corner absolute top-16 lg:top-20 left-4 md:left-8 xl:left-12 z-10 hidden xl:block pointer-events-none">
+        <p className="font-mono text-[11px] text-foreground/90 leading-snug font-medium">
           // portfolio.tsx
           <br />
           // version: 3.0.0
@@ -218,12 +363,20 @@ const HeroSection = () => {
               </span>
             </>
           )}
+          {isJunglee && (
+            <>
+              <br />
+              <span className="text-[#4B5842] font-bold">
+                // edition: 🎋 zen botanical
+              </span>
+            </>
+          )}
         </p>
       </div>
 
       {/* Top-right line numbers */}
-      <div className="gsap-corner absolute top-28 right-6 md:right-10 z-10 hidden md:block">
-        <p className="font-mono text-xs text-foreground/80 leading-relaxed text-right font-medium">
+      <div className="gsap-corner absolute top-16 lg:top-20 right-4 md:right-8 xl:right-12 z-10 hidden xl:block pointer-events-none">
+        <p className="font-mono text-[11px] text-foreground/80 leading-snug text-right font-medium">
           {Array.from({ length: 6 }, (_, i) => (
             <span key={i} className="block">
               {String(i + 1).padStart(3, '0')}
@@ -244,10 +397,19 @@ const HeroSection = () => {
       )}
 
       {/* Main content */}
-      <div className="text-center relative z-10 pt-24 md:pt-20">
+      <div className="text-center relative z-10 pt-24 md:pt-28 lg:pt-32">
+        {/* Minimalist Zen Botanical Lead */}
+        {isJunglee && (
+          <div className="mt-4 md:mt-6 mb-4 md:mb-5 flex items-center justify-center gap-2">
+            <span className="zen-hero-badge px-3.5 py-1 font-mono text-[10px] sm:text-xs font-bold uppercase tracking-[0.22em] border-2 border-[#2D3A29] bg-[#FBFBF8] text-[#1A1A1A] shadow-[3px_3px_0px_#8A9A86]">
+              🎋 ZEN ARCHITECT // WABI-SABI ENGINEERING
+            </span>
+          </div>
+        )}
+
         {/* Minimalist Comic Editorial Lead */}
         {isComic && (
-          <div className="mt-4 md:mt-6 mb-2 md:mb-3 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-4 md:mt-6 mb-6 md:mb-7 flex flex-wrap items-center justify-center gap-3">
             <ComicSpeechBubble tail="bottom-left" color="white">
               <span className="text-[#B58B32]">◆</span>
               <span>CODE ARCHITECT // FULL STACK &amp; AI</span>
@@ -264,23 +426,30 @@ const HeroSection = () => {
         {/* Name — GSAP animates each line */}
         <h1
           ref={nameRef}
-          className="heading-brutal leading-[0.85] overflow-hidden"
-          style={{ fontSize: 'clamp(65px, 13vw, 140px)' }}
+          className="heading-brutal flex flex-col items-center overflow-hidden"
+          style={{ fontSize: 'clamp(65px, 13vw, 140px)', lineHeight: 0.92 }}
         >
           <div
             ref={scrambleLine1Ref}
-            className={`gsap-name-line glitch-text ${
-              isComic ? 'text-[#FFFFFF] drop-shadow-[3px_3px_0px_#888888]' : ''
+            className={`gsap-name-line ${
+              isJunglee
+                ? 'zen-name-line'
+                : `glitch-text ${isComic ? 'text-[#FFFFFF] drop-shadow-[3px_3px_0px_#888888]' : ''}`
             }`}
             data-text="Durga Vara"
           >
             Durga Vara
           </div>
-          <br />
           <div
             ref={scrambleLine2Ref}
-            className={`gsap-name-line glitch-text ${
-              isComic ? 'text-[#D9B45B] drop-shadow-[3px_3px_0px_#B58B32]' : ''
+            className={`gsap-name-line ${
+              isJunglee
+                ? 'zen-name-line text-[#4B5842]'
+                : `glitch-text ${
+                    isComic
+                      ? 'text-[#D9B45B] drop-shadow-[3px_3px_0px_#B58B32]'
+                      : ''
+                  }`
             }`}
             data-text="Prasad."
           >
@@ -290,7 +459,9 @@ const HeroSection = () => {
                   ? 'text-[#D9B45B]'
                   : isHalloween
                     ? 'text-[#FF7518]'
-                    : 'text-foreground/20'
+                    : isJunglee
+                      ? 'text-[#4B5842]'
+                      : 'text-foreground/20'
               }
             >
               Prasad.
@@ -304,51 +475,77 @@ const HeroSection = () => {
           MERN Stack Developer, and AI Engineer in India.
         </h2>
 
-        {/* Typewriter role - hidden from screen readers to prevent noise */}
+        {/* Role subtitle — calm breathing crossfade in Zen, typewriter elsewhere */}
         <div
           className="gsap-role mt-6 h-8 flex items-center justify-center"
           aria-hidden="true"
         >
-          <span
-            className={`font-mono text-xs md:text-sm tracking-[0.2em] ${
-              isComic
-                ? 'text-[#D9B45B]'
-                : isHalloween
-                  ? 'text-[#FF7518] font-bold'
-                  : 'text-foreground/50'
-            }`}
-          >
-            {'< '}
-          </span>
-          <span
-            className={`font-mono text-xs md:text-sm tracking-[0.15em] font-medium ${
-              isComic ? 'text-[#FFFFFF]' : 'text-foreground/70'
-            }`}
-          >
-            {displayText}
-          </span>
-          <span
-            className={`font-mono text-xs md:text-sm ${
-              isComic
-                ? 'text-[#D9B45B]'
-                : isHalloween
-                  ? 'text-[#FF7518]'
-                  : 'text-foreground/70'
-            } ${cursorVisible ? 'opacity-100' : 'opacity-0'}`}
-          >
-            |
-          </span>
-          <span
-            className={`font-mono text-xs md:text-sm tracking-[0.2em] ${
-              isComic
-                ? 'text-[#D9B45B]'
-                : isHalloween
-                  ? 'text-[#FF7518] font-bold'
-                  : 'text-foreground/50'
-            }`}
-          >
-            {' />'}
-          </span>
+          {isJunglee ? (
+            <div className="flex items-center justify-center gap-3">
+              <span className="h-px w-6 bg-[#8A9A86]/70 select-none" />
+              <div className="min-w-[200px] sm:min-w-[230px] flex justify-center">
+                <AnimatePresence mode="wait">
+                  <motion.span
+                    key={roles[zenRoleIndex]}
+                    initial={{ opacity: 0, y: 5 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -5 }}
+                    transition={{
+                      duration: 0.75,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className="font-mono text-xs md:text-sm tracking-[0.2em] font-medium text-[#2D3A29]/85"
+                  >
+                    {roles[zenRoleIndex]}
+                  </motion.span>
+                </AnimatePresence>
+              </div>
+              <span className="h-px w-6 bg-[#8A9A86]/70 select-none" />
+            </div>
+          ) : (
+            <>
+              <span
+                className={`font-mono text-xs md:text-sm tracking-[0.2em] ${
+                  isComic
+                    ? 'text-[#D9B45B]'
+                    : isHalloween
+                      ? 'text-[#FF7518] font-bold'
+                      : 'text-foreground/50'
+                }`}
+              >
+                {'< '}
+              </span>
+              <span
+                className={`font-mono text-xs md:text-sm tracking-[0.15em] font-medium ${
+                  isComic ? 'text-[#FFFFFF]' : 'text-foreground/70'
+                }`}
+              >
+                {displayText}
+              </span>
+              <span
+                className={`font-mono text-xs md:text-sm ${
+                  isComic
+                    ? 'text-[#D9B45B]'
+                    : isHalloween
+                      ? 'text-[#FF7518]'
+                      : 'text-foreground/70'
+                } ${cursorVisible ? 'opacity-100' : 'opacity-0'}`}
+              >
+                |
+              </span>
+              <span
+                className={`font-mono text-xs md:text-sm tracking-[0.2em] ${
+                  isComic
+                    ? 'text-[#D9B45B]'
+                    : isHalloween
+                      ? 'text-[#FF7518] font-bold'
+                      : 'text-foreground/50'
+                }`}
+              >
+                {' />'}
+              </span>
+            </>
+          )}
         </div>
 
         {/* Tech tags */}
@@ -363,12 +560,14 @@ const HeroSection = () => {
           ].map((tech) => (
             <span
               key={tech}
-              className={`gsap-tag inline-block px-3 py-1.5 font-mono text-xs border-2 tracking-wider transition-all duration-200 cursor-default rounded-none select-none ${
+              className={`gsap-tag inline-block px-3 py-1.5 font-mono text-xs border-2 tracking-wider transition-all cursor-default rounded-none select-none ${
                 isComic
-                  ? 'border-[#FFFFFF] bg-[#D9D9D9] text-[#171717] font-bold shadow-[3px_3px_0px_#888888] hover:bg-[#D9B45B] hover:border-[#171717] hover:shadow-[4px_4px_0px_#B58B32] hover:-translate-y-0.5'
+                  ? 'duration-200 border-[#FFFFFF] bg-[#D9D9D9] text-[#171717] font-bold shadow-[3px_3px_0px_#888888] hover:bg-[#D9B45B] hover:border-[#171717] hover:shadow-[4px_4px_0px_#B58B32] hover:-translate-y-0.5'
                   : isHalloween
-                    ? 'border-black/60 bg-white/80 text-foreground/90 font-bold hover:bg-black hover:text-[#FF7518] hover:border-[#FF7518]'
-                    : 'border-foreground/40 text-foreground/80 font-bold hover:bg-foreground hover:text-background'
+                    ? 'duration-200 border-black/60 bg-white/80 text-foreground/90 font-bold hover:bg-black hover:text-[#FF7518] hover:border-[#FF7518]'
+                    : isJunglee
+                      ? 'duration-300 border-[#2D3A29]/45 bg-[#FBFBF8]/90 text-[#1A1A1A]/90 font-semibold shadow-[2px_2px_0px_#8A9A86] hover:bg-[#4B5842]/12 hover:text-[#2D3A29] hover:border-[#4B5842]'
+                      : 'duration-200 border-foreground/40 text-foreground/80 font-bold hover:bg-foreground hover:text-background'
               }`}
               onMouseEnter={playHover}
             >
@@ -385,19 +584,21 @@ const HeroSection = () => {
 
             return (
               <div key={link.id} className="gsap-social">
-                <Magnetic strength={0.3}>
+                <Magnetic strength={isJunglee ? 0.18 : 0.3}>
                   <a
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={link.label}
                     onClick={playClick}
-                    className={`group relative inline-flex items-center justify-center p-3 border-2 transition-all duration-200 rounded-none ${
+                    className={`group relative inline-flex items-center justify-center p-3 border-2 transition-all rounded-none ${
                       isComic
-                        ? 'border-[#171717] bg-[#FFFFFF] text-[#171717] shadow-[4px_4px_0px_#B58B32] hover:bg-[#D9B45B] hover:shadow-[5px_5px_0px_#FFFFFF] hover:-translate-y-0.5'
+                        ? 'duration-200 border-[#171717] bg-[#FFFFFF] text-[#171717] shadow-[4px_4px_0px_#B58B32] hover:bg-[#D9B45B] hover:shadow-[5px_5px_0px_#FFFFFF] hover:-translate-y-0.5'
                         : isHalloween
-                          ? 'border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:border-[#FF7518] hover:bg-black hover:text-[#FF7518] hover:shadow-[4px_4px_0px_0px_#FF7518]'
-                          : 'border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] hover:bg-black hover:text-white'
+                          ? 'duration-200 border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:border-[#FF7518] hover:bg-black hover:text-[#FF7518] hover:shadow-[4px_4px_0px_0px_#FF7518]'
+                          : isJunglee
+                            ? 'duration-300 border-[#2D3A29] bg-[#FBFBF8] text-[#1A1A1A] shadow-[4px_4px_0px_0px_#8A9A86] hover:border-[#2D3A29] hover:bg-[#2D3A29] hover:text-[#F5F4EF] hover:shadow-[4px_4px_0px_0px_#C2B8A3]'
+                            : 'duration-200 border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] hover:bg-black hover:text-white'
                     }`}
                   >
                     <Icon className="w-5 h-5" />
@@ -411,19 +612,21 @@ const HeroSection = () => {
         {/* Resume buttons — View (opens modal) + Download */}
         <div className="gsap-resume mt-10 flex flex-wrap items-center justify-center gap-3">
           {/* Primary: View Resume */}
-          <Magnetic strength={0.1}>
+          <Magnetic strength={isJunglee ? 0.06 : 0.1}>
             <button
               onClick={() => {
                 playClick();
                 setIsResumeOpen(true);
               }}
               aria-label="View resume PDF preview"
-              className={`group relative inline-flex items-center gap-2 px-8 py-4 border-2 text-sm font-black tracking-[0.2em] uppercase transition-all duration-200 rounded-none ${
+              className={`group relative inline-flex items-center gap-2 px-8 py-4 border-2 text-sm font-black tracking-[0.2em] uppercase transition-all rounded-none ${
                 isComic
-                  ? 'border-[#FFFFFF] bg-[#D9B45B] text-[#171717] shadow-[5px_5px_0px_0px_#B58B32] hover:bg-[#B58B32] hover:shadow-[6px_6px_0px_0px_#FFFFFF] hover:-translate-y-0.5'
+                  ? 'duration-200 border-[#FFFFFF] bg-[#D9B45B] text-[#171717] shadow-[5px_5px_0px_0px_#B58B32] hover:bg-[#B58B32] hover:shadow-[6px_6px_0px_0px_#FFFFFF] hover:-translate-y-0.5'
                   : isHalloween
-                    ? 'border-black bg-black text-white shadow-[8px_8px_0px_0px_rgba(0,0,0,0.2)] hover:bg-white hover:text-black hover:shadow-[8px_8px_0px_0px_#FF7518]'
-                    : 'border-black bg-black text-white shadow-[8px_8px_0px_0px_rgba(0,0,0,0.2)] hover:bg-white hover:text-black hover:shadow-none'
+                    ? 'duration-200 border-black bg-black text-white shadow-[8px_8px_0px_0px_rgba(0,0,0,0.2)] hover:bg-white hover:text-black hover:shadow-[8px_8px_0px_0px_#FF7518]'
+                    : isJunglee
+                      ? 'duration-300 border-[#1A1A1A] bg-[#2D3A29] text-[#F5F4EF] shadow-[6px_6px_0px_0px_#8A9A86] hover:bg-[#4B5842] hover:border-[#2D3A29] hover:shadow-[6px_6px_0px_0px_#C2B8A3]'
+                      : 'duration-200 border-black bg-black text-white shadow-[8px_8px_0px_0px_rgba(0,0,0,0.2)] hover:bg-white hover:text-black hover:shadow-none'
               }`}
             >
               <Eye className="w-4 h-4" />
@@ -432,18 +635,20 @@ const HeroSection = () => {
           </Magnetic>
 
           {/* Secondary: Direct Download */}
-          <Magnetic strength={0.1}>
+          <Magnetic strength={isJunglee ? 0.06 : 0.1}>
             <a
               href="/Durga_Vara_Prasad_Resume.pdf"
               download="Durga_Vara_Prasad_Resume.pdf"
               onClick={playClick}
               aria-label="Download resume as PDF"
-              className={`group relative inline-flex items-center gap-2 px-6 py-4 border-2 text-sm font-black tracking-[0.2em] uppercase transition-all duration-200 rounded-none ${
+              className={`group relative inline-flex items-center gap-2 px-6 py-4 border-2 text-sm font-black tracking-[0.2em] uppercase transition-all rounded-none ${
                 isComic
-                  ? 'border-[#D9D9D9] bg-[#171717] text-[#FFFFFF] shadow-[5px_5px_0px_0px_#888888] hover:border-[#D9B45B] hover:text-[#D9B45B] hover:shadow-[6px_6px_0px_0px_#B58B32] hover:-translate-y-0.5'
+                  ? 'duration-200 border-[#D9D9D9] bg-[#171717] text-[#FFFFFF] shadow-[5px_5px_0px_0px_#888888] hover:border-[#D9B45B] hover:text-[#D9B45B] hover:shadow-[6px_6px_0px_0px_#B58B32] hover:-translate-y-0.5'
                   : isHalloween
-                    ? 'border-black bg-white text-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] hover:bg-black hover:text-[#FF7518] hover:border-[#FF7518] hover:shadow-[8px_8px_0px_0px_#FF7518]'
-                    : 'border-black bg-white text-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] hover:bg-black hover:text-white hover:shadow-[8px_8px_0px_0px_rgba(0,0,0,0.2)]'
+                    ? 'duration-200 border-black bg-white text-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] hover:bg-black hover:text-[#FF7518] hover:border-[#FF7518] hover:shadow-[8px_8px_0px_0px_#FF7518]'
+                    : isJunglee
+                      ? 'duration-300 border-[#2D3A29] bg-[#FBFBF8] text-[#1A1A1A] shadow-[6px_6px_0px_0px_#8A9A86] hover:bg-[#4B5842]/12 hover:text-[#2D3A29] hover:border-[#4B5842] hover:shadow-[6px_6px_0px_0px_#4B5842]'
+                      : 'duration-200 border-black bg-white text-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] hover:bg-black hover:text-white hover:shadow-[8px_8px_0px_0px_rgba(0,0,0,0.2)]'
               }`}
             >
               <Download className="w-4 h-4" />
@@ -484,6 +689,9 @@ const HeroSection = () => {
       {/* Spooky Graveyard Trees at Hero Horizon (Halloween only) */}
       <GraveyardTrees variant="hero" />
 
+      {/* Zen Bamboo Grove at Hero base (Zen Botanical only) */}
+      <ZenBambooGrove variant="hero" />
+
       {/* Scroll indicator */}
       <div
         className="gsap-chevron absolute bottom-4 left-1/2 -translate-x-1/2 z-10"
@@ -495,7 +703,9 @@ const HeroSection = () => {
               ? 'text-[#D9B45B]'
               : isHalloween
                 ? 'text-[#FF7518] animate-bounce'
-                : 'text-foreground/60 animate-bounce'
+                : isJunglee
+                  ? 'text-[#4B5842] zen-chevron-breathe'
+                  : 'text-foreground/60 animate-bounce'
           }`}
         />
       </div>

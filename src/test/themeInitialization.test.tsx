@@ -10,15 +10,17 @@ import {
 } from '@/context/ThemeContext';
 
 const ThemeHarness = () => {
-  const { theme, isDefault, isComic, isHalloween, setTheme } = useTheme();
+  const { theme, isDefault, isComic, isHalloween, isJunglee, setTheme } =
+    useTheme();
   return (
     <div>
       <span data-testid="theme">{theme}</span>
       <span data-testid="flags">
-        {`${isDefault}-${isComic}-${isHalloween}`}
+        {`${isDefault}-${isComic}-${isHalloween}-${isJunglee}`}
       </span>
       <button onClick={() => setTheme('comic')}>comic</button>
       <button onClick={() => setTheme('halloween')}>halloween</button>
+      <button onClick={() => setTheme('junglee')}>junglee</button>
       <button onClick={() => setTheme('default')}>default</button>
       <button onClick={() => setTheme('invalid' as SiteTheme)}>invalid</button>
     </div>
@@ -47,6 +49,10 @@ describe('Theme initialization and persistence', () => {
     expect(document.documentElement.getAttribute('data-theme')).toBe(
       'halloween',
     );
+
+    window.localStorage.setItem(THEME_STORAGE_KEY, 'junglee');
+    expect(resolveInitialTheme()).toBe('junglee');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('junglee');
   });
 
   it('migrates legacy site_halloween_enabled=true only when site_theme is unset', () => {
@@ -75,7 +81,9 @@ describe('Theme initialization and persistence', () => {
     );
 
     expect(screen.getByTestId('theme')).toHaveTextContent('default');
-    expect(screen.getByTestId('flags')).toHaveTextContent('true-false-false');
+    expect(screen.getByTestId('flags')).toHaveTextContent(
+      'true-false-false-false',
+    );
 
     act(() => {
       screen.getByText('comic').click();
@@ -90,6 +98,13 @@ describe('Theme initialization and persistence', () => {
     expect(screen.getByTestId('theme')).toHaveTextContent('halloween');
     expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('halloween');
     expect(window.localStorage.getItem(LEGACY_HALLOWEEN_KEY)).toBe('true');
+
+    act(() => {
+      screen.getByText('junglee').click();
+    });
+    expect(screen.getByTestId('theme')).toHaveTextContent('junglee');
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('junglee');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('junglee');
 
     act(() => {
       screen.getByText('invalid').click();

@@ -28,7 +28,7 @@ const SpiderNavIcon = ({ className = '' }: { className?: string }) => (
 );
 
 export const PreferencesPopover: React.FC = () => {
-  const { isComic, isHalloween } = useTheme();
+  const { isComic, isHalloween, isJunglee } = useTheme();
   const { setMasterVolume } = useSoundEffects();
 
   const [open, setOpen] = useState(false);
@@ -133,7 +133,7 @@ export const PreferencesPopover: React.FC = () => {
       >
         <SlidersHorizontal className="w-4 h-4" />
         {/* Subtle dot if muted or companion hidden */}
-        {(isMuted || !isPetVisible) && (
+        {(isMuted || (!isJunglee && !isPetVisible)) && (
           <span
             className={`absolute -top-1 -right-1 w-2 h-2 border ${
               isComic
@@ -167,36 +167,38 @@ export const PreferencesPopover: React.FC = () => {
           </div>
 
           <div className="space-y-1.5">
-            {/* Companion Toggle Row */}
-            <button
-              type="button"
-              onClick={togglePet}
-              onMouseEnter={playHover}
-              aria-pressed={isPetVisible}
-              className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 border transition-colors rounded-none ${
-                isComic
-                  ? 'border-[#D9D9D9] hover:border-[#171717] hover:bg-[#D9D9D9]/50 text-[#171717]'
-                  : 'border-black/10 hover:border-black hover:bg-black/5 text-black'
-              }`}
-            >
-              <span className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider">
-                <CompanionIcon className="w-4 h-4 shrink-0" />
-                <span>{companionLabel}</span>
-              </span>
-              <span
-                className={`px-1.5 py-0.5 font-mono text-[9px] font-black uppercase border ${
-                  isPetVisible
-                    ? isComic
-                      ? 'bg-[#D9B45B] text-[#171717] border-[#171717]'
-                      : 'bg-black text-white border-black'
-                    : isComic
-                      ? 'bg-[#D9D9D9] text-[#888888] border-[#888888]'
-                      : 'bg-black/10 text-black/50 border-black/20'
+            {/* Companion Toggle Row (hidden in Zen Botanical where footer pond frog lives) */}
+            {!isJunglee && (
+              <button
+                type="button"
+                onClick={togglePet}
+                onMouseEnter={playHover}
+                aria-pressed={isPetVisible}
+                className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 border transition-colors rounded-none ${
+                  isComic
+                    ? 'border-[#D9D9D9] hover:border-[#171717] hover:bg-[#D9D9D9]/50 text-[#171717]'
+                    : 'border-black/10 hover:border-black hover:bg-black/5 text-black'
                 }`}
               >
-                {isPetVisible ? 'ON' : 'OFF'}
-              </span>
-            </button>
+                <span className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider">
+                  <CompanionIcon className="w-4 h-4 shrink-0" />
+                  <span>{companionLabel}</span>
+                </span>
+                <span
+                  className={`px-1.5 py-0.5 font-mono text-[9px] font-black uppercase border ${
+                    isPetVisible
+                      ? isComic
+                        ? 'bg-[#D9B45B] text-[#171717] border-[#171717]'
+                        : 'bg-black text-white border-black'
+                      : isComic
+                        ? 'bg-[#D9D9D9] text-[#888888] border-[#888888]'
+                        : 'bg-black/10 text-black/50 border-black/20'
+                  }`}
+                >
+                  {isPetVisible ? 'ON' : 'OFF'}
+                </span>
+              </button>
+            )}
 
             {/* Sound Toggle Row */}
             <button

@@ -33,10 +33,17 @@ const THEME_OPTIONS: ThemeOption[] = [
     description: 'Monochrome with pumpkin & bats',
     swatch: ['#111111', '#FF7518'],
   },
+  {
+    id: 'junglee',
+    label: 'Zen Botanical',
+    shortLabel: 'Zen',
+    description: 'Minimalist Japanese Zen, stone & sage',
+    swatch: ['#1A1A1A', '#4B5842'],
+  },
 ];
 
 export const ThemeSelector: React.FC = () => {
-  const { theme, setTheme, isComic, isHalloween } = useTheme();
+  const { theme, setTheme, isComic, isHalloween, isJunglee } = useTheme();
   const [open, setOpen] = useState(false);
   const [showHint, setShowHint] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -60,7 +67,8 @@ export const ThemeSelector: React.FC = () => {
       if (
         localStorage.getItem('site_theme_hint_dismissed') === 'true' ||
         localStorage.getItem('site_theme') === 'halloween' ||
-        localStorage.getItem('site_theme') === 'comic'
+        localStorage.getItem('site_theme') === 'comic' ||
+        localStorage.getItem('site_theme') === 'junglee'
       ) {
         return;
       }
@@ -89,6 +97,18 @@ export const ThemeSelector: React.FC = () => {
   }, []);
 
   const getHintMessage = () => {
+    if (theme === 'junglee') {
+      return (
+        <>
+          Exploring{' '}
+          <strong className="font-black text-[#4B5842]">Zen Botanical</strong>?
+          Click here to switch back to{' '}
+          <strong className="font-black">Classic</strong> or explore{' '}
+          <strong className="font-black">Comic</strong> &amp;{' '}
+          <strong className="font-black">Halloween</strong>!
+        </>
+      );
+    }
     if (theme === 'halloween') {
       return (
         <>
@@ -98,7 +118,8 @@ export const ThemeSelector: React.FC = () => {
           </strong>
           ? Click here to switch back to{' '}
           <strong className="font-black">Classic</strong> or try{' '}
-          <strong className="font-black">Comic Press</strong>!
+          <strong className="font-black">Zen</strong> &amp;{' '}
+          <strong className="font-black">Comic</strong>!
         </>
       );
     }
@@ -108,6 +129,7 @@ export const ThemeSelector: React.FC = () => {
           In <strong className="font-black text-[#D9B45B]">Comic Press</strong>{' '}
           edition? Click here to switch back to{' '}
           <strong className="font-black">Classic</strong> or try{' '}
+          <strong className="font-black">Zen</strong> &amp;{' '}
           <strong className="font-black">Halloween</strong>!
         </>
       );
@@ -115,8 +137,9 @@ export const ThemeSelector: React.FC = () => {
     return (
       <>
         Click here to explore the{' '}
-        <strong className="font-black">Retro Comic Press</strong> &amp;{' '}
-        <strong className="font-black">Halloween Spirit</strong> editions!
+        <strong className="font-black">Zen Botanical</strong>,{' '}
+        <strong className="font-black">Comic Press</strong> &amp;{' '}
+        <strong className="font-black">Halloween</strong> editions!
       </>
     );
   };
@@ -176,7 +199,9 @@ export const ThemeSelector: React.FC = () => {
             ? 'border-[#D9D9D9] bg-[#171717] text-[#FFFFFF] shadow-[3px_3px_0px_#D9B45B] hover:border-[#D9B45B] hover:text-[#D9B45B]'
             : isHalloween
               ? 'border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:border-[#FF7518] hover:shadow-[4px_4px_0px_0px_#FF7518]'
-              : 'border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:bg-black hover:text-white hover:shadow-none hover:translate-x-[1px] hover:translate-y-[1px]'
+              : isJunglee
+                ? 'border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:border-[#4B5842] hover:shadow-[4px_4px_0px_0px_#4B5842]'
+                : 'border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:bg-black hover:text-white hover:shadow-none hover:translate-x-[1px] hover:translate-y-[1px]'
         }`}
       >
         <ThemeIcon theme={theme} />
@@ -198,7 +223,9 @@ export const ThemeSelector: React.FC = () => {
               ? 'bg-[#171717] border-[#D9B45B] text-[#FFFFFF] shadow-[5px_5px_0px_#B58B32]'
               : isHalloween
                 ? 'bg-[#0B0B0B] border-[#FF7518] text-[#F5F5F5] shadow-[5px_5px_0px_#FF7518]'
-                : 'bg-white border-black text-black shadow-[5px_5px_0px_rgba(0,0,0,1)]'
+                : isJunglee
+                  ? 'bg-white border-black text-black shadow-[5px_5px_0px_#4B5842]'
+                  : 'bg-white border-black text-black shadow-[5px_5px_0px_rgba(0,0,0,1)]'
           }`}
         >
           {/* Top Notch Arrow pointing to theme button */}
@@ -209,7 +236,9 @@ export const ThemeSelector: React.FC = () => {
                 ? 'bg-[#171717] border-[#D9B45B]'
                 : isHalloween
                   ? 'bg-[#0B0B0B] border-[#FF7518]'
-                  : 'bg-white border-black'
+                  : isJunglee
+                    ? 'bg-white border-black'
+                    : 'bg-white border-black'
             }`}
           />
 
@@ -223,7 +252,9 @@ export const ThemeSelector: React.FC = () => {
                       ? 'bg-[#D9B45B]'
                       : isHalloween
                         ? 'bg-[#FF7518]'
-                        : 'bg-green-500'
+                        : isJunglee
+                          ? 'bg-[#4B5842]'
+                          : 'bg-green-500'
                   }`}
                 />
                 <span
@@ -232,7 +263,9 @@ export const ThemeSelector: React.FC = () => {
                       ? 'bg-[#D9B45B]'
                       : isHalloween
                         ? 'bg-[#FF7518]'
-                        : 'bg-green-600'
+                        : isJunglee
+                          ? 'bg-[#4B5842]'
+                          : 'bg-green-600'
                   }`}
                 />
               </span>
@@ -242,7 +275,9 @@ export const ThemeSelector: React.FC = () => {
                     ? 'text-[#D9B45B]'
                     : isHalloween
                       ? 'text-[#FF7518]'
-                      : ''
+                      : isJunglee
+                        ? 'text-[#4B5842]'
+                        : ''
                 }
               >
                 Switch Theme
@@ -281,7 +316,9 @@ export const ThemeSelector: React.FC = () => {
                   ? 'bg-[#D9B45B] text-[#171717] border-[#D9B45B] hover:bg-[#B58B32]'
                   : isHalloween
                     ? 'bg-[#FF7518] text-black border-[#FF7518] hover:bg-white'
-                    : 'bg-black text-white border-black hover:bg-neutral-800'
+                    : isJunglee
+                      ? 'bg-[#4B5842] text-white border-[#4B5842] hover:bg-[#2D3A29]'
+                      : 'bg-black text-white border-black hover:bg-neutral-800'
               }`}
             >
               {theme === 'default' ? 'Explore Themes →' : 'Switch Theme →'}
@@ -299,14 +336,18 @@ export const ThemeSelector: React.FC = () => {
               ? 'bg-[#FFFFFF] border-[#171717] text-[#171717] shadow-[6px_6px_0px_#D9B45B]'
               : isHalloween
                 ? 'bg-white border-black text-black shadow-[6px_6px_0px_#FF7518]'
-                : 'bg-white border-black text-black shadow-[6px_6px_0px_rgba(0,0,0,1)]'
+                : isJunglee
+                  ? 'bg-white border-black text-black shadow-[6px_6px_0px_#4B5842]'
+                  : 'bg-white border-black text-black shadow-[6px_6px_0px_rgba(0,0,0,1)]'
           }`}
         >
           <div
             className={`px-2 py-1.5 mb-1.5 border-b font-mono text-[9px] font-black uppercase tracking-[0.2em] ${
               isComic
                 ? 'border-[#D9D9D9] text-[#888888]'
-                : 'border-black/10 text-black/50'
+                : isJunglee
+                  ? 'border-black/10 text-[#4B5842]'
+                  : 'border-black/10 text-black/50'
             }`}
           >
             Select Theme
@@ -329,10 +370,14 @@ export const ThemeSelector: React.FC = () => {
                         ? 'bg-[#D9B45B] border-[#171717] text-[#171717]'
                         : isHalloween
                           ? 'bg-black border-black text-[#FF7518]'
-                          : 'bg-black border-black text-white'
+                          : isJunglee
+                            ? 'bg-black border-black text-[#8A9A86]'
+                            : 'bg-black border-black text-white'
                       : isComic
                         ? 'bg-transparent border-transparent text-[#171717] hover:bg-[#D9D9D9]'
-                        : 'bg-transparent border-transparent text-black hover:bg-black/5'
+                        : isJunglee
+                          ? 'bg-transparent border-transparent text-black hover:bg-[#4B5842]/10'
+                          : 'bg-transparent border-transparent text-black hover:bg-black/5'
                   }`}
                 >
                   {/* Dual swatch badge */}
@@ -356,10 +401,14 @@ export const ThemeSelector: React.FC = () => {
                         isSelected
                           ? isComic
                             ? 'text-[#171717]/80'
-                            : 'opacity-75'
+                            : isJunglee
+                              ? 'text-[#8A9A86]'
+                              : 'opacity-75'
                           : isComic
                             ? 'text-[#888888]'
-                            : 'text-black/50'
+                            : isJunglee
+                              ? 'text-black/60'
+                              : 'text-black/50'
                       }`}
                     >
                       {opt.description}
@@ -378,6 +427,43 @@ export const ThemeSelector: React.FC = () => {
 };
 
 const ThemeIcon = ({ theme }: { theme: SiteTheme }) => {
+  if (theme === 'junglee') {
+    return (
+      <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 shrink-0" fill="none">
+        <path
+          d="M12 2V22"
+          stroke="#4B5842"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+        />
+        <path
+          d="M9 8H15"
+          stroke="#2D3A29"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        />
+        <path
+          d="M9 16H15"
+          stroke="#2D3A29"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        />
+        <path
+          d="M12 8C14 6 17 6.5 18 9"
+          stroke="#8A9A86"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+        />
+        <path
+          d="M12 16C10 14 7 14.5 6 17"
+          stroke="#8A9A86"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+        />
+      </svg>
+    );
+  }
+
   if (theme === 'comic') {
     return (
       <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 shrink-0" fill="none">

@@ -12,12 +12,13 @@ import {
 } from 'lucide-react';
 import { PROFILE, getSocialLink } from '@/data/constants';
 import { PROJECT_COUNT } from '@/data/projects';
-import { useHalloween, useComic } from '@/context/ThemeContext';
+import { useHalloween, useComic, useJunglee } from '@/context/ThemeContext';
 import SpiderWeb from './halloween/SpiderWeb';
 
 const AboutSection = () => {
   const { isHalloween } = useHalloween();
   const { isComic } = useComic();
+  const { isJunglee } = useJunglee();
 
   return (
     <SectionBlock id="about" title="About me">
@@ -46,7 +47,9 @@ const AboutSection = () => {
                 ? 'comic-panel-concrete'
                 : isHalloween
                   ? 'border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[4px_4px_0px_0px_#FF7518]'
-                  : 'border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]'
+                  : isJunglee
+                    ? 'border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:border-[#4B5842] hover:shadow-[4px_4px_0px_0px_#4B5842]'
+                    : 'border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]'
             }`}
           >
             <div
@@ -71,6 +74,7 @@ const AboutSection = () => {
               </span>
               <span className="font-bold text-right flex items-center gap-1 text-[#171717]">
                 FULL STACK DEV {isHalloween && <span>🎃</span>}
+                {isJunglee && <span className="text-[#4B5842]">🎋</span>}
               </span>
             </div>
             <div
@@ -104,7 +108,9 @@ const AboutSection = () => {
                 className={`font-bold underline px-1 transition-colors duration-150 ${
                   isComic
                     ? 'text-[#171717] hover:bg-[#D9B45B] hover:text-[#171717]'
-                    : 'text-black hover:bg-black hover:text-white'
+                    : isJunglee
+                      ? 'text-black hover:bg-black hover:text-[#8A9A86]'
+                      : 'text-black hover:bg-black hover:text-white'
                 }`}
               >
                 @{getSocialLink('github').href.split('/').pop()}
@@ -148,13 +154,22 @@ const AboutSection = () => {
                   ? 'comic-panel-white'
                   : isHalloween
                     ? 'border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:border-[#FF7518]'
-                    : 'border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]'
+                    : isJunglee
+                      ? 'border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:border-[#4B5842] hover:shadow-[4px_4px_0px_0px_#4B5842]'
+                      : 'border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]'
               }`}
             >
               {isComic && (
                 <span className="absolute top-3 right-3 w-2 h-2 bg-[#D9B45B] border border-[#171717]" />
               )}
-              <div className="font-mono text-3xl font-black text-[#171717]">
+              {isJunglee && (
+                <span className="absolute top-3 right-3 w-2 h-2 bg-[#4B5842] border border-black" />
+              )}
+              <div
+                className={`font-mono text-3xl font-black ${
+                  isJunglee ? 'text-[#4B5842]' : 'text-[#171717]'
+                }`}
+              >
                 1+
               </div>
               <div
@@ -172,13 +187,22 @@ const AboutSection = () => {
                   ? 'comic-panel-concrete'
                   : isHalloween
                     ? 'border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:border-[#FF7518]'
-                    : 'border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]'
+                    : isJunglee
+                      ? 'border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:border-[#4B5842] hover:shadow-[4px_4px_0px_0px_#4B5842]'
+                      : 'border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]'
               }`}
             >
               {isComic && (
                 <span className="absolute top-3 right-3 w-2 h-2 bg-[#B58B32] border border-[#171717]" />
               )}
-              <div className="font-mono text-3xl font-black text-[#171717]">
+              {isJunglee && (
+                <span className="absolute top-3 right-3 w-2 h-2 bg-[#4B5842] border border-black" />
+              )}
+              <div
+                className={`font-mono text-3xl font-black ${
+                  isJunglee ? 'text-[#4B5842]' : 'text-[#171717]'
+                }`}
+              >
                 {PROJECT_COUNT}+
               </div>
               <div
@@ -196,13 +220,22 @@ const AboutSection = () => {
                   ? 'comic-panel-white'
                   : isHalloween
                     ? 'border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:border-[#FF7518]'
-                    : 'border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]'
+                    : isJunglee
+                      ? 'border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:border-[#4B5842] hover:shadow-[4px_4px_0px_0px_#4B5842]'
+                      : 'border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]'
               }`}
             >
               {isComic && (
                 <span className="absolute top-3 right-3 w-2 h-2 bg-[#D9B45B] border border-[#171717]" />
               )}
-              <div className="font-mono text-3xl font-black text-[#171717]">
+              {isJunglee && (
+                <span className="absolute top-3 right-3 w-2 h-2 bg-[#4B5842] border border-black" />
+              )}
+              <div
+                className={`font-mono text-3xl font-black ${
+                  isJunglee ? 'text-[#4B5842]' : 'text-[#171717]'
+                }`}
+              >
                 100%
               </div>
               <div
@@ -224,12 +257,16 @@ const AboutSection = () => {
                 ? 'comic-panel-white'
                 : isHalloween
                   ? 'border-black bg-white text-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:shadow-[6px_6px_0px_0px_#FF7518]'
-                  : 'border-black bg-white text-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]'
+                  : isJunglee
+                    ? 'border-black bg-white text-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:border-[#4B5842] hover:shadow-[6px_6px_0px_0px_#4B5842]'
+                    : 'border-black bg-white text-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]'
             }`}
           >
             <h3
-              className={`font-mono text-xs font-bold tracking-[0.2em] uppercase mb-6 pb-2 border-b-2 flex items-center justify-between text-[#171717] ${
-                isComic ? 'border-[#171717]' : 'border-black'
+              className={`font-mono text-xs font-bold tracking-[0.2em] uppercase mb-6 pb-2 border-b-2 flex items-center justify-between ${
+                isComic
+                  ? 'border-[#171717] text-[#171717]'
+                  : 'border-black text-[#171717]'
               }`}
             >
               <span className="flex items-center gap-2">
@@ -246,19 +283,42 @@ const AboutSection = () => {
                   SPEC // ARCH
                 </span>
               )}
+              {isJunglee && (
+                <span className="text-[10px] text-[#4B5842] font-bold tracking-widest uppercase border border-black bg-white px-2 py-0.5 shadow-[2px_2px_0px_#4B5842]">
+                  🎋 ZEN ARCHITECTURE
+                </span>
+              )}
             </h3>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-[#171717]">
+            <div
+              className={`grid grid-cols-1 md:grid-cols-2 gap-6 ${
+                isJunglee ? 'text-[#171717]' : 'text-[#171717]'
+              }`}
+            >
               <div className="space-y-2">
-                <h4 className="font-mono text-xs font-bold uppercase flex items-center gap-2 text-[#171717]">
+                <h4
+                  className={`font-mono text-xs font-bold uppercase flex items-center gap-2 ${
+                    isJunglee ? 'text-[#4B5842]' : 'text-[#171717]'
+                  }`}
+                >
                   <Terminal
-                    className={`w-3.5 h-3.5 shrink-0 ${isComic ? 'text-[#B58B32]' : ''}`}
+                    className={`w-3.5 h-3.5 shrink-0 ${
+                      isComic
+                        ? 'text-[#B58B32]'
+                        : isJunglee
+                          ? 'text-[#4B5842]'
+                          : ''
+                    }`}
                   />
                   Clean Architecture
                 </h4>
                 <p
                   className={`text-xs leading-relaxed font-light pl-5 ${
-                    isComic ? 'text-[#171717]/80 font-normal' : 'text-black/70'
+                    isComic
+                      ? 'text-[#171717]/80 font-normal'
+                      : isJunglee
+                        ? 'text-black/75'
+                        : 'text-black/70'
                   }`}
                 >
                   Structuring applications to be modular, robust, and
@@ -268,15 +328,29 @@ const AboutSection = () => {
               </div>
 
               <div className="space-y-2">
-                <h4 className="font-mono text-xs font-bold uppercase flex items-center gap-2 text-[#171717]">
+                <h4
+                  className={`font-mono text-xs font-bold uppercase flex items-center gap-2 ${
+                    isJunglee ? 'text-[#4B5842]' : 'text-[#171717]'
+                  }`}
+                >
                   <Cpu
-                    className={`w-3.5 h-3.5 shrink-0 ${isComic ? 'text-[#B58B32]' : ''}`}
+                    className={`w-3.5 h-3.5 shrink-0 ${
+                      isComic
+                        ? 'text-[#B58B32]'
+                        : isJunglee
+                          ? 'text-[#4B5842]'
+                          : ''
+                    }`}
                   />
                   High Velocity
                 </h4>
                 <p
                   className={`text-xs leading-relaxed font-light pl-5 ${
-                    isComic ? 'text-[#171717]/80 font-normal' : 'text-black/70'
+                    isComic
+                      ? 'text-[#171717]/80 font-normal'
+                      : isJunglee
+                        ? 'text-black/75'
+                        : 'text-black/70'
                   }`}
                 >
                   Optimizing development workflows through contemporary
@@ -285,15 +359,29 @@ const AboutSection = () => {
               </div>
 
               <div className="space-y-2">
-                <h4 className="font-mono text-xs font-bold uppercase flex items-center gap-2 text-[#171717]">
+                <h4
+                  className={`font-mono text-xs font-bold uppercase flex items-center gap-2 ${
+                    isJunglee ? 'text-[#4B5842]' : 'text-[#171717]'
+                  }`}
+                >
                   <ShieldCheck
-                    className={`w-3.5 h-3.5 shrink-0 ${isComic ? 'text-[#B58B32]' : ''}`}
+                    className={`w-3.5 h-3.5 shrink-0 ${
+                      isComic
+                        ? 'text-[#B58B32]'
+                        : isJunglee
+                          ? 'text-[#4B5842]'
+                          : ''
+                    }`}
                   />
                   Type Safety
                 </h4>
                 <p
                   className={`text-xs leading-relaxed font-light pl-5 ${
-                    isComic ? 'text-[#171717]/80 font-normal' : 'text-black/70'
+                    isComic
+                      ? 'text-[#171717]/80 font-normal'
+                      : isJunglee
+                        ? 'text-black/75'
+                        : 'text-black/70'
                   }`}
                 >
                   Implementing strict TypeScript checking, comprehensive input
@@ -302,19 +390,29 @@ const AboutSection = () => {
               </div>
 
               <div className="space-y-2">
-                <h4 className="font-mono text-xs font-bold uppercase flex items-center gap-2 text-[#171717]">
+                <h4
+                  className={`font-mono text-xs font-bold uppercase flex items-center gap-2 ${
+                    isJunglee ? 'text-[#4B5842]' : 'text-[#171717]'
+                  }`}
+                >
                   <span
                     className={`inline-block w-3.5 h-3.5 border-2 shrink-0 ${
                       isComic
                         ? 'border-[#B58B32] bg-[#D9B45B]/20'
-                        : 'border-black'
+                        : isJunglee
+                          ? 'border-[#4B5842] bg-[#4B5842]/20'
+                          : 'border-black'
                     }`}
                   />
                   Responsive Design
                 </h4>
                 <p
                   className={`text-xs leading-relaxed font-light pl-5 ${
-                    isComic ? 'text-[#171717]/80 font-normal' : 'text-black/70'
+                    isComic
+                      ? 'text-[#171717]/80 font-normal'
+                      : isJunglee
+                        ? 'text-black/75'
+                        : 'text-black/70'
                   }`}
                 >
                   Developing fluid, pixel-perfect user interfaces that render
@@ -339,7 +437,9 @@ const AboutSection = () => {
                   ? 'border-[#FFFFFF] bg-[#FFFFFF] text-[#171717] shadow-[5px_5px_0px_#D9B45B] hover:bg-[#D9B45B] hover:border-[#171717] hover:shadow-[6px_6px_0px_#B58B32] hover:-translate-y-0.5'
                   : isHalloween
                     ? 'border-black bg-white text-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] hover:bg-black hover:text-white hover:border-[#FF7518]'
-                    : 'border-black bg-white text-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] hover:bg-black hover:text-white'
+                    : isJunglee
+                      ? 'border-black bg-white text-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:border-[#4B5842] hover:bg-black hover:text-[#8A9A86] hover:shadow-[6px_6px_0px_0px_#4B5842]'
+                      : 'border-black bg-white text-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] hover:bg-black hover:text-white'
               }`}
             >
               <BookOpen className="w-4 h-4" />

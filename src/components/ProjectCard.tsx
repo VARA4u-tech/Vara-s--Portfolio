@@ -5,7 +5,7 @@ import { Badge } from './ui/badge';
 import { playClick, playHover } from '@/hooks/useSoundEffects';
 import { gsap } from '@/lib/gsap';
 import { useGSAPContext } from '@/hooks/useGSAPContext';
-import { useHalloween, useComic } from '@/context/ThemeContext';
+import { useHalloween, useComic, useJunglee } from '@/context/ThemeContext';
 
 interface Project {
   title: string;
@@ -34,6 +34,7 @@ interface CursorPos {
 export const ProjectCard = ({ project, index }: ProjectCardProps) => {
   const { isHalloween } = useHalloween();
   const { isComic } = useComic();
+  const { isJunglee } = useJunglee();
   const [hoverZone, setHoverZone] = useState<HoverZone>(null);
   const [cursorPos, setCursorPos] = useState<CursorPos>({ x: 0, y: 0 });
   const [isMobile, setIsMobile] = useState(() =>
@@ -116,7 +117,9 @@ export const ProjectCard = ({ project, index }: ProjectCardProps) => {
             ? 'comic-panel-white'
             : isHalloween
               ? 'border-black bg-white shadow-brutal-3d hover:border-[#FF7518] hover:shadow-[8px_8px_0px_0px_#FF7518] hover:-translate-x-2 hover:-translate-y-2 active:translate-x-1 active:translate-y-1 active:!shadow-none'
-              : 'border-black bg-white shadow-brutal-3d hover:shadow-brutal-3d-hover hover:-translate-x-2 hover:-translate-y-2 active:translate-x-1 active:translate-y-1 active:!shadow-none',
+              : isJunglee
+                ? 'border-black bg-white shadow-brutal-3d hover:border-[#4B5842] hover:shadow-[8px_8px_0px_0px_#4B5842] hover:-translate-x-2 hover:-translate-y-2 active:translate-x-1 active:translate-y-1 active:!shadow-none'
+                : 'border-black bg-white shadow-brutal-3d hover:shadow-brutal-3d-hover hover:-translate-x-2 hover:-translate-y-2 active:translate-x-1 active:translate-y-1 active:!shadow-none',
         ].join(' ')}
         onClick={() => handleZoneClick(hoverZone)}
       >
@@ -126,7 +129,9 @@ export const ProjectCard = ({ project, index }: ProjectCardProps) => {
             className={`parallax-number absolute -right-4 -bottom-20 text-[14rem] font-black transition-all duration-500 leading-none select-none ${
               isComic
                 ? 'text-[#171717]/[0.05] group-hover:text-[#B58B32]/[0.14] group-hover:scale-105'
-                : 'text-black/[0.03] group-hover:text-black/[0.06] group-hover:scale-105'
+                : isJunglee
+                  ? 'text-[#4B5842]/[0.06] group-hover:text-[#4B5842]/[0.12] group-hover:scale-105'
+                  : 'text-black/[0.03] group-hover:text-black/[0.06] group-hover:scale-105'
             }`}
           >
             {(index + 1).toString().padStart(2, '0')}
@@ -195,10 +200,12 @@ export const ProjectCard = ({ project, index }: ProjectCardProps) => {
             className={`absolute -top-3 right-2 md:-right-3 px-2.5 py-1 text-[8px] md:text-[9px] font-black uppercase tracking-widest border-2 z-20 transition-transform whitespace-nowrap ${
               isComic
                 ? 'border-[#D9B45B] bg-[#171717] text-[#D9B45B] shadow-[3px_3px_0px_#B58B32]'
-                : 'border-black bg-black text-white rotate-0 md:rotate-3 hover:rotate-0 origin-top-right'
+                : isJunglee
+                  ? 'border-black bg-black text-[#8A9A86] shadow-[3px_3px_0px_#4B5842] rotate-0 md:rotate-3 hover:rotate-0 origin-top-right'
+                  : 'border-black bg-black text-white rotate-0 md:rotate-3 hover:rotate-0 origin-top-right'
             }`}
           >
-            {isHalloween ? '🎃 ' : ''}
+            {isJunglee ? '🎋 ' : isHalloween ? '🎃 ' : ''}
             {isComic && project.isNew
               ? '◆ FEATURED ISSUE'
               : project.badge || 'Latest Work'}
@@ -227,7 +234,9 @@ export const ProjectCard = ({ project, index }: ProjectCardProps) => {
                 className={`font-mono text-[9px] uppercase tracking-widest px-1.5 py-0.5 border ${
                   isComic
                     ? 'border-[#171717] bg-[#FFFFFF] text-[#171717] font-bold'
-                    : 'border-black/10 bg-black/4 text-foreground/50'
+                    : isJunglee
+                      ? 'border-black/15 bg-black/5 text-foreground/70'
+                      : 'border-black/10 bg-black/4 text-foreground/50'
                 }`}
               >
                 {cat.label}
@@ -242,7 +251,9 @@ export const ProjectCard = ({ project, index }: ProjectCardProps) => {
               className={`font-black leading-tight text-xl transition-colors duration-200 ${
                 isComic
                   ? 'text-[#171717] group-hover:text-[#B58B32]'
-                  : 'text-foreground'
+                  : isJunglee
+                    ? 'text-foreground group-hover:text-[#4B5842]'
+                    : 'text-foreground'
               }`}
             >
               {project.title}
@@ -252,7 +263,11 @@ export const ProjectCard = ({ project, index }: ProjectCardProps) => {
           {project.tagline && (
             <p
               className={`font-mono text-[10px] md:text-xs font-bold mb-4 uppercase tracking-widest ${
-                isComic ? 'text-[#888888]' : 'text-foreground/50'
+                isComic
+                  ? 'text-[#888888]'
+                  : isJunglee
+                    ? 'text-foreground/60'
+                    : 'text-foreground/50'
               }`}
             >
               {project.tagline}
@@ -277,7 +292,9 @@ export const ProjectCard = ({ project, index }: ProjectCardProps) => {
                 className={`font-mono text-[9px] font-bold px-2 py-0.5 rounded-none transition-colors duration-200 ${
                   isComic
                     ? 'border border-[#888888] bg-[#D9D9D9] text-[#171717] group-hover:border-[#171717] group-hover:bg-[#171717] group-hover:text-[#D9B45B]'
-                    : 'border border-black/5 bg-black/5 group-hover:bg-black group-hover:text-white'
+                    : isJunglee
+                      ? 'border border-black/15 bg-black/5 text-foreground group-hover:bg-black group-hover:text-[#8A9A86] group-hover:border-[#4B5842]'
+                      : 'border border-black/5 bg-black/5 group-hover:bg-black group-hover:text-white'
                 }`}
               >
                 {tag}
@@ -286,7 +303,11 @@ export const ProjectCard = ({ project, index }: ProjectCardProps) => {
             {project.tags.length > 8 && (
               <span
                 className={`text-[9px] font-bold ${
-                  isComic ? 'text-[#888888]' : 'opacity-30'
+                  isComic
+                    ? 'text-[#888888]'
+                    : isJunglee
+                      ? 'text-[#4B5842]'
+                      : 'opacity-30'
                 }`}
               >
                 +{project.tags.length - 8}
@@ -309,7 +330,9 @@ export const ProjectCard = ({ project, index }: ProjectCardProps) => {
             className={`mobile-card-btn transition-all duration-200 active:scale-95 ${
               isComic
                 ? 'border-[#171717] bg-[#FFFFFF] text-[#171717] font-bold hover:bg-[#D9D9D9]'
-                : 'border-black bg-white text-foreground hover:bg-black hover:text-white'
+                : isJunglee
+                  ? 'border-black bg-white text-foreground hover:bg-black hover:text-[#8A9A86] hover:border-[#4B5842]'
+                  : 'border-black bg-white text-foreground hover:bg-black hover:text-white'
             }`}
           >
             <Github className="w-4 h-4 flex-shrink-0" />
@@ -328,7 +351,9 @@ export const ProjectCard = ({ project, index }: ProjectCardProps) => {
               className={`mobile-card-btn transition-all duration-200 active:scale-95 ${
                 isComic
                   ? 'border-[#171717] bg-[#D9B45B] text-[#171717] font-black shadow-[3px_3px_0px_#B58B32] hover:bg-[#B58B32]'
-                  : 'border-black bg-black text-white hover:bg-white hover:text-black'
+                  : isJunglee
+                    ? 'border-black bg-black text-white hover:bg-white hover:text-[#4B5842] hover:border-[#4B5842] shadow-[3px_3px_0px_#4B5842]'
+                    : 'border-black bg-black text-white hover:bg-white hover:text-black'
               }`}
             >
               <ExternalLink className="w-4 h-4 flex-shrink-0" />

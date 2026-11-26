@@ -20,10 +20,11 @@ import PixelPet from '@/components/PixelPet';
 // Lazy-loaded heavy interactive CLI terminal
 const Terminal = lazy(() => import('@/components/Terminal'));
 
-// Theme Architecture (Default, Halloween & Comic Book Pop-Art)
+// Theme Architecture (Default, Halloween, Comic Book & Junglee Sanctuary)
 import { ThemeProvider } from '@/context/ThemeContext';
 import HalloweenGlobalLayer from '@/components/halloween/HalloweenGlobalLayer';
 import ComicGlobalLayer from '@/components/comic/ComicGlobalLayer';
+import JungleeGlobalLayer from '@zen-private/JungleeGlobalLayer';
 
 const Index = () => {
   const [isLoading, setIsLoading] = useState(true);
@@ -54,6 +55,7 @@ const Index = () => {
         {/* Thematic global layers */}
         {!isLoading && <HalloweenGlobalLayer />}
         {!isLoading && <ComicGlobalLayer />}
+        {!isLoading && <JungleeGlobalLayer />}
 
         {/* Dog mascot — position:absolute, scrolls with page, patrols sections */}
         {!isLoading && isPetVisible && <PixelPet />}

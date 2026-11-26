@@ -65,3 +65,7 @@ $RECYCLE.BIN/
 *.tmp
 *.temp
 *~
+
+# Private Zen Botanical Animations (keep local, deploy via `npx vercel --prod`)
+src/components/junglee/
+src/hooks/useZenInkRain.ts

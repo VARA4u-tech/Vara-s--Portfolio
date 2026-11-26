@@ -2,7 +2,7 @@ import { useRef, type ReactNode } from 'react';
 import { gsap } from '@/lib/gsap';
 import { useGSAPContext } from '@/hooks/useGSAPContext';
 import { useScrambleText } from '@/hooks/useScrambleText';
-import { useComic, useHalloween } from '@/context/ThemeContext';
+import { useComic, useHalloween, useJunglee } from '@/context/ThemeContext';
 
 interface SectionBlockProps {
   id: string;
@@ -24,6 +24,7 @@ const SectionBlock = ({ id, title, children }: SectionBlockProps) => {
   const sectionRef = useRef<HTMLElement>(null);
   const { isComic } = useComic();
   const { isHalloween } = useHalloween();
+  const { isJunglee } = useJunglee();
   const { ref: titleRef, scramble } = useScrambleText<HTMLHeadingElement>({
     duration: 750,
     fps: 28,
@@ -35,13 +36,14 @@ const SectionBlock = ({ id, title, children }: SectionBlockProps) => {
       if (!section) return;
 
       // Section title — masked slide-up + triggers scramble
+      // Zen: slower, softer ease — ink emerging on paper, not snapping into view
       gsap.fromTo(
         section.querySelector('.gsap-section-title'),
         { yPercent: 100 },
         {
           yPercent: 0,
-          duration: 1.2,
-          ease: 'expo.out',
+          duration: isJunglee ? 1.6 : 1.2,
+          ease: isJunglee ? 'power2.out' : 'expo.out',
           force3D: true,
           scrollTrigger: {
             trigger: section,
@@ -56,7 +58,7 @@ const SectionBlock = ({ id, title, children }: SectionBlockProps) => {
       );
     },
     sectionRef,
-    [id],
+    [id, isJunglee],
   );
 
   const kicker = COMIC_CHAPTER_KICKERS[id];
@@ -82,12 +84,27 @@ const SectionBlock = ({ id, title, children }: SectionBlockProps) => {
           className="gsap-section-title section-title pb-2 inline-block"
         >
           {title}
-          <span className={isHalloween ? 'text-[#FF7518]' : ''}>.</span>
+          <span
+            className={
+              isHalloween ? 'text-[#FF7518]' : isJunglee ? 'text-[#4B5842]' : ''
+            }
+          >
+            .
+          </span>
         </h2>
         {isHalloween && (
           <div aria-hidden="true" className="mt-2 flex items-center gap-1.5">
             <span className="h-1 w-12 bg-[#FF7518]" />
             <span className="h-1 w-2 bg-black" />
+          </div>
+        )}
+        {isJunglee && (
+          <div aria-hidden="true" className="mt-2 flex items-center gap-2">
+            <span className="zen-section-rule h-px w-14 bg-[#4B5842] opacity-60" />
+            <span className="text-[#8A9A86] text-[10px] font-mono opacity-70">
+              ∿
+            </span>
+            <span className="zen-section-rule h-px w-6 bg-[#8A9A86] opacity-40" />
           </div>
         )}
       </div>

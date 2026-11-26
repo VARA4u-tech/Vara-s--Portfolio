@@ -2,12 +2,14 @@ import { useState } from 'react';
 import { ArrowUp } from 'lucide-react';
 import { playWhoosh } from '@/hooks/useSoundEffects';
 import { useLenis } from 'lenis/react';
-import { useHalloween } from '@/context/ThemeContext';
+import { useHalloween, useComic, useJunglee } from '@/context/ThemeContext';
 
 const ScrollToTop = () => {
   const [visible, setVisible] = useState(false);
   const [progress, setProgress] = useState(0);
   const { isHalloween } = useHalloween();
+  const { isComic } = useComic();
+  const { isJunglee } = useJunglee();
 
   const lenis = useLenis(({ scroll, progress }) => {
     setProgress(progress * 100);
@@ -39,8 +41,14 @@ const ScrollToTop = () => {
       aria-label="Scroll to top"
     >
       <div
-        className={`relative flex items-center justify-center bg-background/80 backdrop-blur-md rounded-full shadow-lg hover:shadow-xl hover:scale-110 transition-all duration-300 ${
-          isHalloween ? 'hover:shadow-[0_0_12px_rgba(255,117,24,0.45)]' : ''
+        className={`relative flex items-center justify-center rounded-full shadow-lg hover:shadow-xl hover:scale-110 transition-all duration-300 ${
+          isComic
+            ? 'bg-[#171717] border border-[#888888] shadow-[3px_3px_0px_#B58B32]'
+            : isHalloween
+              ? 'bg-background/80 backdrop-blur-md hover:shadow-[0_0_12px_rgba(255,117,24,0.45)]'
+              : isJunglee
+                ? 'bg-background/80 backdrop-blur-md border border-[#4B5842]/50 hover:shadow-[0_0_12px_rgba(75,88,66,0.45)]'
+                : 'bg-background/80 backdrop-blur-md'
         }`}
       >
         <svg width={size} height={size} className="rotate-[-90deg]">
@@ -52,7 +60,13 @@ const ScrollToTop = () => {
             fill="transparent"
             stroke="currentColor"
             strokeWidth={strokeWidth}
-            className="text-foreground/10"
+            className={
+              isJunglee
+                ? 'text-[#4B5842]/20'
+                : isComic
+                  ? 'text-white/10'
+                  : 'text-foreground/10'
+            }
           />
           {/* Progress Ring */}
           <circle
@@ -66,7 +80,13 @@ const ScrollToTop = () => {
             strokeDashoffset={offset}
             strokeLinecap="round"
             className={`transition-all duration-100 ${
-              isHalloween ? 'text-[#FF7518]' : 'text-foreground'
+              isComic
+                ? 'text-[#D9B45B]'
+                : isHalloween
+                  ? 'text-[#FF7518]'
+                  : isJunglee
+                    ? 'text-[#4B5842]'
+                    : 'text-foreground'
             }`}
           />
         </svg>
@@ -75,9 +95,13 @@ const ScrollToTop = () => {
         <div className="absolute inset-0 flex items-center justify-center">
           <ArrowUp
             className={`w-5 h-5 group-hover:-translate-y-0.5 transition-transform duration-300 ${
-              isHalloween
-                ? 'text-black group-hover:text-[#FF7518]'
-                : 'text-foreground/80'
+              isComic
+                ? 'text-[#D9B45B] group-hover:text-white'
+                : isHalloween
+                  ? 'text-black group-hover:text-[#FF7518]'
+                  : isJunglee
+                    ? 'text-[#4B5842] group-hover:text-[#8A9A86]'
+                    : 'text-foreground/80'
             }`}
           />
         </div>

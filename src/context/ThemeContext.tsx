@@ -8,7 +8,7 @@ import React, {
 } from 'react';
 import { gsap, ScrollTrigger } from '@/lib/gsap';
 
-export type SiteTheme = 'default' | 'halloween' | 'comic';
+export type SiteTheme = 'default' | 'halloween' | 'comic' | 'junglee';
 
 export const DEFAULT_THEME: SiteTheme = 'default';
 export const THEME_STORAGE_KEY = 'site_theme';
@@ -18,6 +18,7 @@ const VALID_THEMES: ReadonlySet<string> = new Set<SiteTheme>([
   'default',
   'halloween',
   'comic',
+  'junglee',
 ]);
 
 /**
@@ -58,8 +59,10 @@ export interface ThemeContextType {
   cycleTheme: () => void;
   toggleHalloween: () => void;
   toggleComic: () => void;
+  toggleJunglee: () => void;
   isHalloween: boolean;
   isComic: boolean;
+  isJunglee: boolean;
   isDefault: boolean;
   prefersReducedMotion: boolean;
 }
@@ -70,8 +73,10 @@ const ThemeContext = createContext<ThemeContextType>({
   cycleTheme: () => undefined,
   toggleHalloween: () => undefined,
   toggleComic: () => undefined,
+  toggleJunglee: () => undefined,
   isHalloween: false,
   isComic: false,
+  isJunglee: false,
   isDefault: true,
   prefersReducedMotion: false,
 });
@@ -146,7 +151,9 @@ export const ThemeProvider: React.FC<{ children: ReactNode }> = ({
             ? '#171717'
             : safeTheme === 'halloween'
               ? '#0B0B0B'
-              : '#F5F5F5';
+              : safeTheme === 'junglee'
+                ? '#4B5842'
+                : '#F5F5F5';
         veil.style.backgroundColor = veilColor;
 
         gsap.fromTo(
@@ -168,7 +175,7 @@ export const ThemeProvider: React.FC<{ children: ReactNode }> = ({
   }, []);
 
   const cycleTheme = useCallback(() => {
-    const sequence: SiteTheme[] = ['default', 'comic', 'halloween'];
+    const sequence: SiteTheme[] = ['default', 'comic', 'halloween', 'junglee'];
     const currentIndex = sequence.indexOf(theme);
     const nextTheme = sequence[(currentIndex + 1) % sequence.length];
     setTheme(nextTheme);
@@ -182,8 +189,13 @@ export const ThemeProvider: React.FC<{ children: ReactNode }> = ({
     setTheme(theme === 'comic' ? 'default' : 'comic');
   }, [theme, setTheme]);
 
+  const toggleJunglee = useCallback(() => {
+    setTheme(theme === 'junglee' ? 'default' : 'junglee');
+  }, [theme, setTheme]);
+
   const isHalloween = theme === 'halloween';
   const isComic = theme === 'comic';
+  const isJunglee = theme === 'junglee';
   const isDefault = theme === 'default';
 
   return (
@@ -194,8 +206,10 @@ export const ThemeProvider: React.FC<{ children: ReactNode }> = ({
         cycleTheme,
         toggleHalloween,
         toggleComic,
+        toggleJunglee,
         isHalloween,
         isComic,
+        isJunglee,
         isDefault,
         prefersReducedMotion,
       }}
@@ -225,4 +239,11 @@ export const useComic = () => {
   const { isComic, toggleComic, prefersReducedMotion, theme, setTheme } =
     useTheme();
   return { isComic, toggleComic, prefersReducedMotion, theme, setTheme };
+};
+
+/** Dedicated hook for junglee theme */
+export const useJunglee = () => {
+  const { isJunglee, toggleJunglee, prefersReducedMotion, theme, setTheme } =
+    useTheme();
+  return { isJunglee, toggleJunglee, prefersReducedMotion, theme, setTheme };
 };

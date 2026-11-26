@@ -15,7 +15,7 @@ import {
 } from '@/hooks/useSoundEffects';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { PROFILE, SOCIAL_LINKS, getSocialLink } from '@/data/constants';
-import { useHalloween } from '@/context/ThemeContext';
+import { useHalloween, useComic, useJunglee } from '@/context/ThemeContext';
 
 interface CommandOutput {
   id: number;
@@ -25,6 +25,8 @@ interface CommandOutput {
 
 const Terminal = () => {
   const { isHalloween } = useHalloween();
+  const { isComic } = useComic();
+  const { isJunglee } = useJunglee();
   const [isOpen, setIsOpen] = useState(false);
   const [isMaximized, setIsMaximized] = useState(false);
   const [terminalTheme, setTerminalTheme] = useState('text-white/90');
@@ -481,7 +483,13 @@ const Terminal = () => {
   if (!isOpen) {
     return (
       <div className="fixed bottom-6 right-6 z-50 group">
-        <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 px-2 py-1 bg-black text-white text-[10px] rounded-none opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
+        <div
+          className={`absolute bottom-full mb-2 left-1/2 -translate-x-1/2 px-2 py-1 text-[10px] rounded-none opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none ${
+            isJunglee
+              ? 'bg-black text-[#8A9A86] border border-black'
+              : 'bg-black text-white'
+          }`}
+        >
           {isMobile ? 'Terminal' : 'Ctrl + K'}
         </div>
         <button
@@ -489,10 +497,14 @@ const Terminal = () => {
             playTerminalOpen();
             setIsOpen(true);
           }}
-          className={`p-3 bg-white border border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-all duration-300 active:scale-95 rounded-none ${
-            isHalloween
-              ? 'hover:bg-black hover:text-[#FF7518] hover:border-[#FF7518] hover:shadow-[4px_4px_0px_0px_#FF7518]'
-              : 'hover:bg-black hover:text-white'
+          className={`p-3 transition-all duration-300 active:scale-95 rounded-none ${
+            isComic
+              ? 'bg-[#171717] border-2 border-[#D9D9D9] text-[#D9B45B] shadow-[4px_4px_0px_#B58B32] hover:bg-[#D9B45B] hover:text-[#171717] hover:border-[#171717]'
+              : isHalloween
+                ? 'bg-white border border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:bg-black hover:text-[#FF7518] hover:border-[#FF7518] hover:shadow-[4px_4px_0px_0px_#FF7518]'
+                : isJunglee
+                  ? 'bg-white border border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:bg-black hover:text-[#8A9A86] hover:border-[#4B5842] hover:shadow-[4px_4px_0px_0px_#4B5842]'
+                  : 'bg-white border border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:bg-black hover:text-white'
           }`}
           aria-label="Open Terminal"
         >
@@ -511,9 +523,11 @@ const Terminal = () => {
       onTouchEnd={handleTouchEnd}
     >
       <div
-        className={`bg-[#0c0c0c] border border-white/30 shadow-[0_45px_100px_-20px_rgba(0,0,0,0.8),0_12px_24px_-12px_rgba(255,255,255,0.2),12px_12px_0px_0px_rgba(255,255,255,0.05)] w-full transition-all duration-700 flex flex-col font-mono text-sm md:text-base selection:bg-white/20 active:border-white/40 rounded-none overflow-hidden ${
-          isMaximized ? 'h-[95vh] w-[95vw]' : 'max-w-2xl h-[600px]'
-        }`}
+        className={`w-full transition-all duration-700 flex flex-col font-mono text-sm md:text-base selection:bg-white/20 active:border-white/40 rounded-none overflow-hidden ${
+          isJunglee
+            ? 'bg-[#121612] border-2 border-[#4B5842] shadow-[0_45px_100px_-20px_rgba(0,0,0,0.8),0_0_25px_rgba(75,88,66,0.3)]'
+            : 'bg-[#0c0c0c] border border-white/30 shadow-[0_45px_100px_-20px_rgba(0,0,0,0.8),0_12px_24px_-12px_rgba(255,255,255,0.2),12px_12px_0px_0px_rgba(255,255,255,0.05)]'
+        } ${isMaximized ? 'h-[95vh] w-[95vw]' : 'max-w-2xl h-[600px]'}`}
         style={{
           transform: isMaximized
             ? 'none'
@@ -587,8 +601,22 @@ const Terminal = () => {
           ))}
 
           <form onSubmit={handleSubmit} className="flex items-center gap-2">
-            <span className="text-green-400 shrink-0">
-              {gameMode ? 'game@portfolio:~$' : 'guest@portfolio:~$'}
+            <span
+              className={`shrink-0 font-bold ${
+                isJunglee
+                  ? 'text-[#8A9A86]'
+                  : isComic
+                    ? 'text-[#D9B45B]'
+                    : isHalloween
+                      ? 'text-[#FF7518]'
+                      : 'text-green-400'
+              }`}
+            >
+              {gameMode
+                ? 'game@portfolio:~$'
+                : isJunglee
+                  ? 'zen@architecture:~$'
+                  : 'guest@portfolio:~$'}
             </span>
             <input
               ref={inputRef}

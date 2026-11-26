@@ -6,17 +6,23 @@ export const useParticleAssembly = (
   nameRef: React.RefObject<HTMLHeadingElement>,
   scrambleLine1: () => void,
   scrambleLine2: () => void,
+  enabled = true,
 ) => {
   useEffect(() => {
     const canvas = assembleCanvasRef.current;
     const nameEl = nameRef.current;
     if (!canvas || !nameEl) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      // Skip animation — show name immediately
+    if (
+      !enabled ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      // Skip animation — show name immediately and hide overlay canvas
       nameEl.style.opacity = '1';
       canvas.style.display = 'none';
       return;
     }
+
+    canvas.style.display = 'block';
 
     // Skip heavy particle animation on mobile/tablet — just fade name in
     const isMobileOrTablet = window.innerWidth <= 1024;
@@ -166,5 +172,5 @@ export const useParticleAssembly = (
       cancelAnimationFrame(animId);
       if (nameEl) nameEl.style.opacity = '1';
     };
-  }, [assembleCanvasRef, nameRef, scrambleLine1, scrambleLine2]);
+  }, [assembleCanvasRef, nameRef, scrambleLine1, scrambleLine2, enabled]);
 };

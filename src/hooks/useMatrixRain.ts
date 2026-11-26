@@ -3,10 +3,17 @@ import { ANIMATION_CONFIG } from '@/data/animations';
 
 export const useMatrixRain = (
   canvasRef: React.RefObject<HTMLCanvasElement>,
+  enabled = true,
 ) => {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!enabled) {
+      if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+      return;
+    }
 
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (motionQuery.matches) return;
@@ -16,7 +23,6 @@ export const useMatrixRain = (
     const isTablet = w > 480 && w <= 1024;
     const isDesktop = w > 1024;
 
-    const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
     // ── Performance tiers ──────────────────────────────────────────
@@ -164,5 +170,5 @@ export const useMatrixRain = (
       window.removeEventListener('resize', onResize);
       io?.disconnect();
     };
-  }, [canvasRef]);
+  }, [canvasRef, enabled]);
 };

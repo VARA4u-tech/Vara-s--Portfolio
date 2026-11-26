@@ -1,5 +1,5 @@
 import SectionBlock from './SectionBlock';
-import { useComic, useHalloween } from '@/context/ThemeContext';
+import { useComic, useHalloween, useJunglee } from '@/context/ThemeContext';
 
 interface EducationItem {
   degree: string;
@@ -38,6 +38,7 @@ const education: EducationItem[] = [
 const EducationSection = () => {
   const { isComic } = useComic();
   const { isHalloween } = useHalloween();
+  const { isJunglee } = useJunglee();
 
   return (
     <SectionBlock id="education" title="Education">
@@ -56,7 +57,9 @@ const EducationSection = () => {
                   ? `${isMca ? 'comic-panel-white border-l-4 border-l-[#D9B45B]' : 'comic-panel-concrete border-l-4 border-l-[#171717]'} p-6`
                   : isHalloween
                     ? 'border-l-2 border-[#FF7518]/50 pl-6 py-2 hover:border-[#FF7518]'
-                    : 'border-l-2 border-black/10 pl-6 py-2 hover:border-black'
+                    : isJunglee
+                      ? 'border-l-2 border-[#4B5842]/60 pl-6 py-2 hover:border-[#4B5842]'
+                      : 'border-l-2 border-black/10 pl-6 py-2 hover:border-black'
               }`}
             >
               {isComic && (
@@ -71,6 +74,16 @@ const EducationSection = () => {
                   </span>
                 </div>
               )}
+              {isJunglee && (
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono text-[9px] px-2 py-0.5 font-bold uppercase tracking-wider border border-black bg-white text-black shadow-[2px_2px_0px_#4B5842]">
+                    🎋 {badgeText}
+                  </span>
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#4B5842]">
+                    ACADEMIC FOUNDATION
+                  </span>
+                </div>
+              )}
 
               <h3
                 className={`text-base md:text-lg font-bold ${
@@ -82,14 +95,18 @@ const EducationSection = () => {
               <div className="flex flex-col md:flex-row md:items-center gap-1 md:gap-4 mt-2">
                 <span
                   className={`text-sm font-medium ${
-                    isComic ? 'text-[#171717]' : 'text-foreground'
+                    isComic ? 'text-[#171717]' : 'text-foreground/90'
                   }`}
                 >
                   {item.school}
                 </span>
                 <span
                   className={`hidden md:inline ${
-                    isComic ? 'text-[#888888]' : 'text-foreground/20'
+                    isComic
+                      ? 'text-[#888888]'
+                      : isJunglee
+                        ? 'text-[#4B5842]'
+                        : 'text-foreground/20'
                   }`}
                 >
                   •
@@ -100,7 +117,9 @@ const EducationSection = () => {
                       ? 'font-bold text-[#B58B32]'
                       : isHalloween
                         ? 'font-bold text-[#FF7518]'
-                        : 'text-foreground/60'
+                        : isJunglee
+                          ? 'font-bold text-[#4B5842]'
+                          : 'text-foreground/60'
                   }`}
                 >
                   {item.year}
@@ -113,7 +132,9 @@ const EducationSection = () => {
                       ? 'text-[#171717]/85'
                       : isHalloween
                         ? 'text-foreground/85 marker:text-[#FF7518]'
-                        : 'text-foreground/80'
+                        : isJunglee
+                          ? 'text-foreground/85 marker:text-[#4B5842]'
+                          : 'text-foreground/80'
                   }`}
                 >
                   {item.description.map((point, i) => (

@@ -89,6 +89,12 @@ const SLEEP_AFTER_MS = 15_000;
 
 // ─── Component ───────────────────────────────────────────────────────────────
 const PixelPet = () => {
+  const { isJunglee } = useTheme();
+  if (isJunglee) return null;
+  return <PixelPetInner />;
+};
+
+const PixelPetInner = () => {
   // Only 6 pieces of React state — everything else lives in refs inside the
   // single useEffect to avoid hook dependency cycles.
   const [dogState, setDogState] = useState<DogState>('idle');

@@ -3,9 +3,10 @@ import { Code2, Smartphone, Server, Cpu, Wrench, Box } from 'lucide-react';
 import SectionBlock from './SectionBlock';
 import GithubGraph from './GithubGraph';
 import { playHover } from '@/hooks/useSoundEffects';
-import { useHalloween, useComic } from '@/context/ThemeContext';
+import { useHalloween, useComic, useJunglee } from '@/context/ThemeContext';
 import JackOLantern from './halloween/JackOLantern';
 import ComicBurst from './comic/ComicBurst';
+import { Sprout } from 'lucide-react';
 
 const skillCategories = [
   {
@@ -82,6 +83,7 @@ const skillCategories = [
 const SkillsSection = () => {
   const { isHalloween } = useHalloween();
   const { isComic } = useComic();
+  const { isJunglee } = useJunglee();
 
   return (
     <SectionBlock id="skills" title="Technical Arsenal">
@@ -91,6 +93,16 @@ const SkillsSection = () => {
           <div className="-mt-8 flex items-center gap-2 text-xs font-mono text-[#FF7518]">
             <JackOLantern size={22} interactive={true} />
             <span>// seasonal powerups active</span>
+          </div>
+        )}
+        {/* Header accent if Zen active */}
+        {isJunglee && (
+          <div className="-mt-8 flex items-center gap-2 text-xs font-mono text-[#4B5842]">
+            <Sprout className="w-5 h-5 text-[#8A9A86]" />
+            <span>
+              // zen botanical architecture &bull; wabi-sabi precision &amp;
+              deep roots
+            </span>
           </div>
         )}
 
@@ -113,7 +125,9 @@ const SkillsSection = () => {
                         : 'comic-panel-white'
                       : isHalloween
                         ? 'border-black bg-white shadow-brutal-3d hover:border-[#FF7518] hover:shadow-[6px_6px_0px_0px_#FF7518]'
-                        : 'border-black bg-white shadow-brutal-3d hover:shadow-brutal-3d-hover'
+                        : isJunglee
+                          ? 'border-black bg-white shadow-brutal-3d hover:border-[#4B5842] hover:shadow-[6px_6px_0px_0px_#4B5842]'
+                          : 'border-black bg-white shadow-brutal-3d hover:shadow-brutal-3d-hover'
                   }`}
                 >
                   {/* Minimalist Archival Header Rule in Comic mode */}
@@ -139,20 +153,27 @@ const SkillsSection = () => {
                           ? 'border-[#171717] bg-[#171717] text-[#D9B45B] group-hover:bg-[#D9B45B] group-hover:text-[#171717]'
                           : isHalloween
                             ? 'border-black bg-black text-white group-hover:bg-white group-hover:border-[#FF7518] group-hover:text-[#FF7518]'
-                            : 'border-black bg-black text-white group-hover:bg-white group-hover:text-black'
+                            : isJunglee
+                              ? 'border-black bg-black text-white group-hover:bg-white group-hover:border-[#4B5842] group-hover:text-[#8A9A86]'
+                              : 'border-black bg-black text-white group-hover:bg-white group-hover:text-black'
                       }`}
                     >
                       {category.icon}
                     </div>
                     <h3
                       className={`font-mono text-sm font-bold uppercase tracking-wide flex items-center justify-between flex-1 ${
-                        isComic ? 'text-[#171717]' : ''
+                        isComic ? 'text-[#171717]' : 'text-[#171717]'
                       }`}
                     >
                       <span>{category.title}</span>
                       {isHalloween && (
                         <span className="text-[10px] opacity-0 group-hover:opacity-100 transition-opacity text-[#FF7518]">
                           🦇
+                        </span>
+                      )}
+                      {isJunglee && (
+                        <span className="text-[10px] opacity-0 group-hover:opacity-100 transition-opacity text-[#4B5842]">
+                          🎋
                         </span>
                       )}
                     </h3>
@@ -171,7 +192,9 @@ const SkillsSection = () => {
                               } hover:bg-[#D9B45B] hover:border-[#171717]`
                             : isHalloween
                               ? 'border border-black/10 hover:border-[#FF7518] hover:text-[#FF7518]'
-                              : 'border border-black/10 hover:border-black hover:bg-black/5'
+                              : isJunglee
+                                ? 'border border-black/15 hover:border-[#4B5842] hover:text-[#4B5842]'
+                                : 'border border-black/10 hover:border-black hover:bg-black/5'
                         }`}
                       >
                         {skill}
@@ -192,7 +215,9 @@ const SkillsSection = () => {
                   ? 'comic-panel-dark'
                   : isHalloween
                     ? 'border-black bg-black/5 opacity-60 hover:opacity-100 hover:border-[#FF7518] hover:shadow-[6px_6px_0px_0px_#FF7518]'
-                    : 'border-black bg-black/5 opacity-60 hover:opacity-100'
+                    : isJunglee
+                      ? 'border-black bg-black/5 opacity-60 hover:opacity-100 hover:border-[#4B5842] hover:shadow-[6px_6px_0px_0px_#4B5842]'
+                      : 'border-black bg-black/5 opacity-60 hover:opacity-100'
               }`}
             >
               {isComic ? (
@@ -206,15 +231,19 @@ const SkillsSection = () => {
                 </div>
               ) : isHalloween ? (
                 <JackOLantern size={32} interactive={true} className="mb-4" />
+              ) : isJunglee ? (
+                <Sprout className="w-8 h-8 mb-4 text-[#4B5842]" />
               ) : (
                 <Box className="w-8 h-8 mb-4 opacity-20" />
               )}
               <p
                 className={`font-mono text-[10px] uppercase tracking-[0.2em] font-medium ${
-                  isComic ? 'text-[#D9D9D9]' : ''
+                  isComic ? 'text-[#D9D9D9]' : isJunglee ? 'text-[#4B5842]' : ''
                 }`}
               >
-                // Always Learning...
+                {isJunglee
+                  ? '// Cultivating Knowledge...'
+                  : '// Always Learning...'}
               </p>
             </div>
           </div>
@@ -223,7 +252,11 @@ const SkillsSection = () => {
         {/* Activity Section */}
         <div
           className={`w-full pt-12 border-t-4 border-dashed ${
-            isComic ? 'border-[#888888]' : 'border-black'
+            isComic
+              ? 'border-[#888888]'
+              : isJunglee
+                ? 'border-[#4B5842]/40'
+                : 'border-black'
           }`}
         >
           <div className="flex flex-col gap-8">
@@ -235,14 +268,20 @@ const SkillsSection = () => {
                       ? 'bg-[#D9B45B]'
                       : isHalloween
                         ? 'bg-[#FF7518] animate-pulse'
-                        : 'bg-green-500 animate-pulse'
+                        : isJunglee
+                          ? 'bg-[#4B5842] animate-pulse'
+                          : 'bg-green-500 animate-pulse'
                   }`}
                 />
                 Live Pulse
               </h3>
               <div
                 className={`h-[2px] flex-1 ${
-                  isComic ? 'bg-[#888888]/40' : 'bg-black/10'
+                  isComic
+                    ? 'bg-[#888888]/40'
+                    : isJunglee
+                      ? 'bg-[#4B5842]/30'
+                      : 'bg-black/10'
                 }`}
               />
             </div>

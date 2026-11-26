@@ -8,13 +8,20 @@ interface Pixel {
   vy: number;
   alpha: number;
   decay: number;
-  shade: number; // 0–255 greyscale
+  color: string;
+  glow?: boolean;
 }
 
 /**
  * PixelCursor
  * Full-screen canvas layer. On mouse move, spawns tiny pixel squares
  * that drift + fall under gravity, then fade out.
+ *
+ * Theme-aware:
+ * - Junglee: Emerald leaves, vibrant spring green, golden firefly sparks
+ * - Halloween: Pumpkin orange, glowing ember sparks, charcoal soot
+ * - Comic: Mustard gold, crisp white/grey, comic ink
+ * - Classic: Deep monochrome brutalist pixels
  *
  * Disabled on touch devices and when prefers-reduced-motion is set.
  */
@@ -54,10 +61,65 @@ const PixelCursor = ({ isWhite = false }: PixelCursorProps) => {
     const SPAWN_COUNT = 3; // pixels per spawn burst
 
     const spawnPixels = (x: number, y: number) => {
-      const isComic =
-        document.documentElement.getAttribute('data-theme') === 'comic';
+      const themeAttr = document.documentElement.getAttribute('data-theme');
+      const isComic = themeAttr === 'comic';
+      const isHalloween = themeAttr === 'halloween';
+      const isJunglee = themeAttr === 'junglee';
+
       for (let i = 0; i < SPAWN_COUNT; i++) {
         const size = Math.random() * 5 + 3; // 3–8px
+        let color = '';
+        let glow = false;
+
+        if (isWhite) {
+          const val = 255 - Math.floor(Math.random() * 50);
+          color = `rgb(${val},${val},${val})`;
+        } else if (isJunglee) {
+          // Zen Botanical: Zen olive, botanical sage, bamboo sand, sumi ink
+          const rand = Math.random();
+          if (rand < 0.45) {
+            color = '#4B5842'; // Zen Olive
+            glow = true;
+          } else if (rand < 0.75) {
+            color = '#8A9A86'; // Botanical Sage
+            glow = true;
+          } else if (rand < 0.9) {
+            color = '#C2B8A3'; // Bamboo Sand
+            glow = false;
+          } else {
+            color = '#1A1A1A'; // Sumi Ink
+            glow = false;
+          }
+        } else if (isHalloween) {
+          // Halloween: Deep black/charcoal majority balanced with pumpkin orange accents
+          const rand = Math.random();
+          if (rand < 0.45) {
+            color = '#0B0B0B'; // Deep Pitch Black
+            glow = false;
+          } else if (rand < 0.65) {
+            color = '#242424'; // Charcoal Soot
+            glow = false;
+          } else if (rand < 0.88) {
+            color = '#FF7518'; // Pumpkin Orange accent
+            glow = true;
+          } else {
+            color = '#CC5500'; // Muted Burnt Ember
+            glow = false;
+          }
+        } else if (isComic) {
+          const comicPalette = [
+            '#D9B45B',
+            '#FFFFFF',
+            '#D9D9D9',
+            '#888888',
+            '#171717',
+          ];
+          color = comicPalette[Math.floor(Math.random() * comicPalette.length)];
+        } else {
+          const shade = Math.floor(Math.random() * 80);
+          color = `rgb(${shade},${shade},${shade})`;
+        }
+
         pixels.push({
           x: x + (Math.random() - 0.5) * 12,
           y: y + (Math.random() - 0.5) * 12,
@@ -66,11 +128,8 @@ const PixelCursor = ({ isWhite = false }: PixelCursorProps) => {
           vy: Math.random() * -1.2 - 0.4, // initial upward kick
           alpha: 0.85 + Math.random() * 0.15,
           decay: 0.012 + Math.random() * 0.018,
-          shade: isWhite
-            ? 255 - Math.floor(Math.random() * 50) // near-white shades
-            : isComic
-              ? -1 - i // sentinel: resolved to strict comic palette in draw()
-              : Math.floor(Math.random() * 80), // near-black shades
+          color,
+          glow,
         });
       }
     };
@@ -101,7 +160,6 @@ const PixelCursor = ({ isWhite = false }: PixelCursorProps) => {
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // Trim if too many
       if (pixels.length > MAX_PIXELS) {
         pixels.splice(0, pixels.length - MAX_PIXELS);
       }
@@ -120,29 +178,29 @@ const PixelCursor = ({ isWhite = false }: PixelCursorProps) => {
         }
 
         ctx.globalAlpha = p.alpha;
-        if (p.shade < 0) {
-          const comicPalette = ['#D9B45B', '#D9D9D9', '#888888'];
-          ctx.fillStyle =
-            comicPalette[Math.abs(p.shade + 1) % comicPalette.length];
+        if (p.glow) {
+          ctx.shadowColor = p.color;
+          ctx.shadowBlur = 5;
         } else {
-          ctx.fillStyle = `rgb(${p.shade},${p.shade},${p.shade})`;
+          ctx.shadowBlur = 0;
         }
+        ctx.fillStyle = p.color;
         ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
       }
 
+      ctx.shadowBlur = 0;
       ctx.globalAlpha = 1;
 
       // Draw custom white cursor dot when on loading screen
       if (isWhite && mousePos.current.x > 0) {
         const { x, y } = mousePos.current;
-        // Outer ring
         ctx.globalAlpha = 0.6;
         ctx.strokeStyle = 'rgba(255,255,255,0.8)';
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.arc(x, y, 10, 0, Math.PI * 2);
         ctx.stroke();
-        // Inner dot
+
         ctx.globalAlpha = 1;
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();

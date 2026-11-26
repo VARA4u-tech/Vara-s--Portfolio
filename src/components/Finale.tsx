@@ -8,9 +8,10 @@ import {
   Heart,
   Twitter,
 } from 'lucide-react';
-import { useHalloween, useComic } from '@/context/ThemeContext';
+import { useHalloween, useComic, useJunglee } from '@/context/ThemeContext';
 import JackOLantern from './halloween/JackOLantern';
 import GraveyardTrees from './halloween/GraveyardTrees';
+import ZenFooterFrog from '@zen-private/ZenFooterFrog';
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   github: Github,
@@ -25,6 +26,7 @@ const Finale = () => {
   const currentYear = new Date().getFullYear();
   const { isHalloween } = useHalloween();
   const { isComic } = useComic();
+  const { isJunglee } = useJunglee();
 
   const baseMarquee = [
     `${PROFILE.shortName} 🚀`,
@@ -40,20 +42,33 @@ const Finale = () => {
     'CRAFTED IN DEEP BLACK, WHITE & GOLD',
   ];
 
+  const jungleeMarquee = [
+    '🎋 ZEN BOTANICAL // MINIMALIST ARCHITECTURE',
+    `${PROFILE.shortName.toUpperCase()} — WABI-SABI PRECISION & TIMELESS ENGINEERING`,
+    'QUIET PERFORMANCE // FULL STACK & AI',
+    'CRAFTED IN ZEN OLIVE, BOTANICAL SAGE & SUMI INK',
+  ];
+
   const marqueeTags = isComic
     ? comicMarquee
-    : isHalloween
-      ? [
-          '🎃 HAPPY HALLOWEEN 🎃',
-          ...baseMarquee,
-          'TRICK OR TREAT // CODE & DESIGN 👻',
-        ]
-      : baseMarquee;
+    : isJunglee
+      ? jungleeMarquee
+      : isHalloween
+        ? [
+            '🎃 HAPPY HALLOWEEN 🎃',
+            ...baseMarquee,
+            'TRICK OR TREAT // CODE & DESIGN 👻',
+          ]
+        : baseMarquee;
 
   return (
     <section
       id="finale"
-      className="relative w-full bg-white border-t-8 border-black pt-20 overflow-hidden"
+      className={`relative w-full pt-20 overflow-hidden ${
+        isComic
+          ? 'bg-[#171717] border-t-8 border-[#171717]'
+          : 'bg-white border-t-8 border-black'
+      }`}
     >
       {/* Marquee — 2 copies for seamless -50% translate loop */}
       <div
@@ -62,7 +77,9 @@ const Finale = () => {
             ? 'bg-[#171717] border-b border-[#888888]/60'
             : isHalloween
               ? 'bg-black border-b-2 border-[#FF7518]'
-              : 'bg-black'
+              : isJunglee
+                ? 'bg-black border-b-2 border-[#4B5842]'
+                : 'bg-black'
         }`}
       >
         <div className="animate-marquee flex items-center shrink-0">
@@ -76,13 +93,20 @@ const Finale = () => {
                       ? idx === 0
                         ? 'text-[#D9B45B] font-black'
                         : 'text-[#D9D9D9] font-bold'
-                      : tag.includes('🎃')
-                        ? 'text-[#FF7518] font-bold'
-                        : 'text-white'
+                      : isJunglee
+                        ? idx === 0
+                          ? 'text-[#8A9A86] font-black'
+                          : 'text-white font-bold'
+                        : tag.includes('🎃')
+                          ? 'text-[#FF7518] font-bold'
+                          : 'text-white'
                   }`}
                 >
                   {isComic && idx === 0 && (
                     <span className="text-[#FFFFFF] mr-2">◆</span>
+                  )}
+                  {isJunglee && idx === 0 && (
+                    <span className="text-[#4B5842] mr-2">✦</span>
                   )}
                   {tag}
                 </span>
@@ -94,22 +118,32 @@ const Finale = () => {
 
       <div className="relative w-full">
         <GraveyardTrees variant="finale" />
-        <div className="relative z-10 max-w-6xl mx-auto px-6 py-20 flex flex-col items-center">
+        <div
+          className={`relative z-10 max-w-6xl mx-auto px-6 flex flex-col items-center ${
+            isJunglee ? 'pt-20 pb-6' : 'py-20'
+          }`}
+        >
           <div className="relative mb-20 text-center">
             <h2
               className={`text-[12vw] md:text-[8vw] font-black uppercase leading-none tracking-tighter absolute -top-1/2 left-1/2 -translate-x-1/2 select-none pointer-events-none whitespace-nowrap ${
-                isComic ? 'text-[#888888]/10' : 'text-black/5'
+                isComic
+                  ? 'text-[#888888]/10'
+                  : isJunglee
+                    ? 'text-[#4B5842]/10'
+                    : 'text-black/5'
               }`}
             >
               {isComic
                 ? 'VOL. 01 // FIN.'
                 : isHalloween
                   ? 'BOO & THANKS'
-                  : 'THANK YOU'}
+                  : isJunglee
+                    ? 'ZEN // FIN.'
+                    : 'THANK YOU'}
             </h2>
             <p
               className={`text-xl md:text-3xl font-black uppercase tracking-tight italic z-10 relative ${
-                isComic ? 'text-[#FFFFFF]' : ''
+                isComic ? 'text-[#FFFFFF]' : 'text-black'
               }`}
             >
               Let's build something{' '}
@@ -118,8 +152,10 @@ const Finale = () => {
                   isComic
                     ? 'bg-[#D9B45B] text-[#171717] border-2 border-[#FFFFFF] shadow-[4px_4px_0px_#B58B32]'
                     : isHalloween
-                      ? 'text-[#FF7518] bg-black'
-                      : 'text-white bg-black'
+                      ? 'text-[#FF7518] bg-black shadow-[3px_3px_0px_#FF7518]'
+                      : isJunglee
+                        ? 'text-[#8A9A86] bg-black border border-black shadow-[3px_3px_0px_#4B5842]'
+                        : 'text-white bg-black'
                 }`}
               >
                 unforgettable
@@ -145,7 +181,9 @@ const Finale = () => {
                       ? 'comic-panel-white hover:!bg-[#D9B45B] hover:!border-[#171717]'
                       : isHalloween
                         ? 'border-black bg-white hover:bg-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] hover:border-[#FF7518]'
-                        : 'border-black bg-white hover:bg-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px]'
+                        : isJunglee
+                          ? 'border-black bg-white hover:bg-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] hover:border-[#4B5842]'
+                          : 'border-black bg-white hover:bg-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px]'
                   }`}
                 >
                   <Icon
@@ -154,7 +192,9 @@ const Finale = () => {
                         ? 'text-[#171717]'
                         : isHalloween
                           ? 'group-hover:text-[#FF7518]'
-                          : 'group-hover:text-white'
+                          : isJunglee
+                            ? 'group-hover:text-[#8A9A86]'
+                            : 'group-hover:text-white'
                     }`}
                   />
                   <span
@@ -169,7 +209,7 @@ const Finale = () => {
             })}
           </div>
 
-          {/* Clean Archival Colophon Stamp in Comic Mode */}
+          {/* Archival Colophon Stamp in Comic / Junglee Mode */}
           {isComic && (
             <div className="mb-10 comic-badge-concrete px-4 py-2 text-center select-none">
               <span className="text-[#B58B32]">◆</span>
@@ -177,6 +217,13 @@ const Finale = () => {
                 PRESS ARCHIVE // EDITION 01 — VERIFIED PRODUCTION BUILD
               </span>
               <span className="text-[#B58B32]">◆</span>
+            </div>
+          )}
+          {isJunglee && (
+            <div className="mb-10 font-mono text-[9px] font-bold tracking-widest border border-black bg-white text-black px-4 py-2 text-center select-none shadow-[3px_3px_0px_#4B5842]">
+              <span className="text-[#4B5842] mr-2">✦</span>
+              ZEN BOTANICAL // WABI-SABI ENGINEERING &amp; TIMELESS ARCHITECTURE
+              <span className="text-[#4B5842] ml-2">✦</span>
             </div>
           )}
 
@@ -187,13 +234,17 @@ const Finale = () => {
                   ? 'bg-[#171717] border-[#D9D9D9] shadow-[3px_3px_0px_#B58B32]'
                   : isHalloween
                     ? 'bg-[#FF7518]/10 border-[#FF7518]'
-                    : 'bg-green-100 border-green-600'
+                    : isJunglee
+                      ? 'bg-[#4B5842]/10 border-[#4B5842]'
+                      : 'bg-green-100 border-green-600'
               }`}
             >
               {isComic ? (
                 <span className="inline-block w-2 h-2 bg-[#D9B45B] mr-1" />
               ) : isHalloween ? (
                 <JackOLantern size={20} interactive={true} />
+              ) : isJunglee ? (
+                <span className="text-sm mr-1">🎋</span>
               ) : (
                 <span className="inline-block w-1.5 h-1.5 bg-green-400 rounded-none mr-1.5 animate-pulse" />
               )}
@@ -203,12 +254,16 @@ const Finale = () => {
                     ? 'text-[#FFFFFF]'
                     : isHalloween
                       ? 'text-[#FF7518]'
-                      : 'text-green-800'
+                      : isJunglee
+                        ? 'text-[#4B5842]'
+                        : 'text-green-800'
                 }`}
               >
                 {isComic
                   ? 'Available For New Commissions'
-                  : 'Available for Freelance Projects'}
+                  : isJunglee
+                    ? 'Available For Thoughtful Collaborations'
+                    : 'Available for Freelance Projects'}
               </span>
             </div>
             <p
@@ -221,6 +276,9 @@ const Finale = () => {
             </p>
           </div>
         </div>
+
+        {/* Full-Bleed Interactive Zen Garden Frog Pond (Zen Botanical only) */}
+        <ZenFooterFrog />
       </div>
 
       {/* Extreme Bottom Bar */}
@@ -249,6 +307,10 @@ const Finale = () => {
               </span>
             ) : isHalloween ? (
               '• 🎃 Spooky Edition'
+            ) : isJunglee ? (
+              <span className="text-[#4B5842] font-bold">
+                • 🎋 Zen Botanical Edition
+              </span>
             ) : (
               ''
             )}
@@ -267,7 +329,9 @@ const Finale = () => {
                     ? 'text-[#D9B45B] fill-[#D9B45B]'
                     : isHalloween
                       ? 'text-[#FF7518] fill-[#FF7518]'
-                      : 'text-black fill-black animate-heartbeat'
+                      : isJunglee
+                        ? 'text-[#4B5842] fill-[#4B5842]'
+                        : 'text-black fill-black animate-heartbeat'
                 }`}
               />
               <span>by {PROFILE.alias}</span>
