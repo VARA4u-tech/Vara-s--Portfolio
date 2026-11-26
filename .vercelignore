@@ -1,0 +1,25 @@
+# Dependencies & Build Outputs
+node_modules
+dist
+dist-ssr
+.vite
+.vercel
+
+# Environment & Secrets (managed in Vercel Dashboard, never upload local .env)
+.env
+.env.*
+*.local
+
+# Git, Logs & Tooling
+.git
+logs
+*.log
+*.tsbuildinfo
+.eslintcache
+.prettiercache
+lint_results.json
+coverage
+.nyc_output
+.vscode
+.idea
+docs
