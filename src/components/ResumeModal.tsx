@@ -15,8 +15,8 @@ interface ResumeModalProps {
 const ResumeModal = ({
   isOpen,
   onClose,
-  resumeUrl = '/Durga_Vara_Prasad_Resume.pdf',
-  downloadName = 'Durga_Vara_Prasad_Resume.pdf',
+  resumeUrl = '/Durga_Vara_Prasad_Pappuri_Resume.pdf',
+  downloadName = 'Durga_Vara_Prasad_Pappuri_Resume.pdf',
 }: ResumeModalProps) => {
   const { isComic } = useComic();
   const [isLoaded, setIsLoaded] = useState(false);
@@ -137,7 +137,7 @@ const ResumeModal = ({
                   />
                 </div>
                 <span className="font-mono text-xs uppercase tracking-[0.2em] text-white/80 hidden sm:block">
-                  Durga_Vara_Prasad_Resume.pdf
+                  Durga_Vara_Prasad_Pappuri_Resume.pdf
                 </span>
                 <FileText className="w-4 h-4 text-white/60 sm:hidden" />
               </div>
