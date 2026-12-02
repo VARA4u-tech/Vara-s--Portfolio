@@ -105,15 +105,15 @@ const ResumeModal = ({
           >
             {/* ── Top Bar ── */}
             <div
-              className={`flex items-center justify-between px-5 py-3 border-b-4 text-white shrink-0 ${
+              className={`flex items-center justify-between gap-4 px-4 sm:px-5 py-3 border-b-4 text-white shrink-0 ${
                 isComic
                   ? 'border-[#171717] bg-[#171717]'
                   : 'border-black bg-black'
               }`}
             >
-              {/* Left: title */}
-              <div className="flex items-center gap-3">
-                <div className="flex gap-1.5">
+              {/* Left: window dots + truncated filename */}
+              <div className="flex items-center gap-3 min-w-0 flex-1">
+                <div className="flex gap-1.5 shrink-0">
                   <span
                     className={`w-3 h-3 rounded-full border ${
                       isComic
@@ -136,19 +136,22 @@ const ResumeModal = ({
                     }`}
                   />
                 </div>
-                <span className="font-mono text-xs uppercase tracking-[0.2em] text-white/80 hidden sm:block">
-                  Durga_Vara_Prasad_Pappuri_Resume.pdf
+                <span
+                  title={downloadName}
+                  className="font-mono text-xs uppercase tracking-[0.15em] text-white/85 truncate hidden sm:block"
+                >
+                  {downloadName}
                 </span>
-                <FileText className="w-4 h-4 text-white/60 sm:hidden" />
+                <FileText className="w-4 h-4 text-white/60 sm:hidden shrink-0" />
               </div>
 
-              {/* Center: label */}
-              <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-white/50 absolute left-1/2 -translate-x-1/2 hidden md:block">
-                Durga Vara Prasad — Resume Preview
+              {/* Center: subtle preview label (flex flow on lg+, never overlaps) */}
+              <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-white/50 hidden lg:inline-block shrink-0">
+                Resume Preview
               </span>
 
               {/* Right: actions */}
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 shrink-0">
                 {/* Open in new tab */}
                 <a
                   href={resumeUrl}
