@@ -637,8 +637,8 @@ const HeroSection = () => {
           {/* Secondary: Direct Download */}
           <Magnetic strength={isJunglee ? 0.06 : 0.1}>
             <a
-              href="/Durga_Vara_Prasad_Resume.pdf"
-              download="Durga_Vara_Prasad_Resume.pdf"
+              href="/Durga_Vara_Prasad_Pappuri_Resume.pdf"
+              download="Durga_Vara_Prasad_Pappuri_Resume.pdf"
               onClick={playClick}
               aria-label="Download resume as PDF"
               className={`group relative inline-flex items-center gap-2 px-6 py-4 border-2 text-sm font-black tracking-[0.2em] uppercase transition-all rounded-none ${
@@ -664,8 +664,8 @@ const HeroSection = () => {
           <ResumeModal
             isOpen={isResumeOpen}
             onClose={() => setIsResumeOpen(false)}
-            resumeUrl="/Durga_Vara_Prasad_Resume.pdf"
-            downloadName="Durga_Vara_Prasad_Resume.pdf"
+            resumeUrl="/Durga_Vara_Prasad_Pappuri_Resume.pdf"
+            downloadName="Durga_Vara_Prasad_Pappuri_Resume.pdf"
           />
         </Suspense>
       )}
