@@ -23,6 +23,17 @@ const achievements: {
   tag: string;
 }[] = [
   {
+    title: 'Game On: Imagine the Impossible',
+    issuer: 'Google Student Ambassador Program',
+    date: 'NOV 2026',
+    description:
+      'Actively participated in the Product Trial organised under the Google Student Ambassador Program 2026, creating an original game concept using Gemini and bringing its world to life with Nano Banana.',
+    image:
+      'https://res.cloudinary.com/dqi1epget/image/upload/v1795759927/Screenshot_2026-11-27_114121_rjywwn.png',
+    category: 'Workshop',
+    tag: 'Google · Gemini AI',
+  },
+  {
     title: 'ChatGPT Codex India Hackathon 2026',
     issuer: 'BlockseBlock',
     date: 'AUG 2026',
