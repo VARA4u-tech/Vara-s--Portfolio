@@ -4,6 +4,14 @@ import { useComic, useHalloween, useJunglee } from '@/context/ThemeContext';
 
 const experiences = [
   {
+    role: 'Full-Stack Web Developer & AI Intern',
+    company: 'Apprito Technologies Pvt. Ltd.',
+    chapter: 'EP. 04',
+    period: 'Jun 2026 – Present',
+    description:
+      'Running 5 types of testing (manual, functional, regression, UI/UX, and end-to-end) across modules of a cloud-based Hospital Management System (HMS), while writing test cases, test suites, and bug reports used by developers to resolve defects. Key contributions: ✦ Authored user handbooks for hospital staff onboarding ✦ Researched copyright, trademark, and patent options for the product ✦ Participated in Agile sprint reviews.',
+  },
+  {
     role: 'Frontend Developer (Freelance)',
     company: 'AOTMS LMS Portal',
     chapter: 'EP. 03',
