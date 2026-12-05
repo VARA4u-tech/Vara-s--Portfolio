@@ -11,10 +11,7 @@
         "./src/hooks/useZenInkRain.ts",
         "./src/stubs/zen/useZenInkRain.ts"
       ],
-      "@zen-private/*": [
-        "./src/components/junglee/*",
-        "./src/stubs/zen/*"
-      ]
+      "@zen-private/*": ["./src/components/junglee/*", "./src/stubs/zen/*"]
     },
     "noImplicitAny": false,
     "noUnusedParameters": false,
