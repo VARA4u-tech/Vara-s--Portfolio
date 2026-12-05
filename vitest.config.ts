@@ -36,6 +36,10 @@ export default defineConfig({
         './src/components/junglee/JungleeGlobalLayer.tsx',
         './src/stubs/zen/JungleeGlobalLayer.tsx',
       ),
+      '@zen-private/ZenSectionAccent': resolveZenModule(
+        './src/components/junglee/ZenSectionAccent.tsx',
+        './src/stubs/zen/ZenSectionAccent.tsx',
+      ),
       '@zen-private/useZenInkRain': resolveZenModule(
         './src/hooks/useZenInkRain.ts',
         './src/stubs/zen/useZenInkRain.ts',

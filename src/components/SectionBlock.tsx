@@ -3,6 +3,7 @@ import { gsap } from '@/lib/gsap';
 import { useGSAPContext } from '@/hooks/useGSAPContext';
 import { useScrambleText } from '@/hooks/useScrambleText';
 import { useComic, useHalloween, useJunglee } from '@/context/ThemeContext';
+import ZenSectionAccent from '@zen-private/ZenSectionAccent';
 
 interface SectionBlockProps {
   id: string;
@@ -109,6 +110,7 @@ const SectionBlock = ({ id, title, children }: SectionBlockProps) => {
         )}
       </div>
       <div>{children}</div>
+      <ZenSectionAccent sectionId={id} />
     </section>
   );
 };
