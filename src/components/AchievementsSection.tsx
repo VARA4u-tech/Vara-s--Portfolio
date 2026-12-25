@@ -131,6 +131,9 @@ const CATEGORIES: Category[] = [
   'Internship',
 ];
 
+// Set to true to re-enable certificate images and their reserved layout spacing.
+const SHOW_ACHIEVEMENT_IMAGES = false;
+
 const AchievementsSection = () => {
   const { isComic } = useComic();
   const { isHalloween } = useHalloween();
@@ -257,10 +260,10 @@ const AchievementsSection = () => {
 
                 {/* ── Thumbnail slides in from right on desktop hover */}
                 <div
-                  className="absolute top-0 right-0 h-full w-44 lg:w-56 z-10 overflow-hidden pointer-events-none
+                  className={`absolute top-0 right-0 h-full w-44 lg:w-56 z-10 overflow-hidden pointer-events-none
                               translate-x-full group-hover:translate-x-0
                               transition-transform duration-[480ms] ease-[cubic-bezier(0.76,0,0.24,1)]
-                              hidden sm:block"
+                              ${SHOW_ACHIEVEMENT_IMAGES ? 'hidden sm:block' : 'hidden'}`}
                   aria-hidden="true"
                 >
                   <img
@@ -303,8 +306,8 @@ const AchievementsSection = () => {
                   {/* Thumbnail */}
                   <div
                     className={`w-16 h-16 shrink-0 overflow-hidden border-2 ${
-                      isComic ? 'border-[#D9D9D9]' : 'border-black/20'
-                    }`}
+                      SHOW_ACHIEVEMENT_IMAGES ? '' : 'hidden'
+                    } ${isComic ? 'border-[#D9D9D9]' : 'border-black/20'}`}
                   >
                     <img
                       src={item.image}
@@ -373,7 +376,11 @@ const AchievementsSection = () => {
                     TABLET / DESKTOP layout (≥ sm)
                     Full awwwards row
                 ════════════════════════════════════ */}
-                <div className="hidden sm:flex items-center gap-4 lg:gap-6 px-6 lg:px-8 py-5 lg:py-6 pr-[12rem] lg:pr-[15rem] relative z-20 transition-colors duration-[480ms]">
+                <div
+                  className={`hidden sm:flex items-center gap-4 lg:gap-6 px-6 lg:px-8 py-5 lg:py-6 relative z-20 transition-colors duration-[480ms] ${
+                    SHOW_ACHIEVEMENT_IMAGES ? 'pr-[12rem] lg:pr-[15rem]' : ''
+                  }`}
+                >
                   {/* Index */}
                   <span
                     className={`font-mono text-xs font-bold transition-colors duration-300 w-6 shrink-0 select-none ${
@@ -466,7 +473,9 @@ const AchievementsSection = () => {
 
             {/* ── Lightbox ─────────────────────────────────────────── */}
             <DialogContent
-              className={`w-[95vw] max-w-5xl p-0 rounded-none overflow-hidden max-h-[90vh] overflow-y-auto ${
+              className={`w-[95vw] ${
+                SHOW_ACHIEVEMENT_IMAGES ? 'max-w-5xl' : 'max-w-lg'
+              } p-0 rounded-none overflow-hidden max-h-[90vh] overflow-y-auto ${
                 isComic
                   ? 'border-2 sm:border-4 border-[#171717] bg-[#FFFFFF] text-[#171717] shadow-[8px_8px_0px_0px_#B58B32] sm:shadow-[16px_16px_0px_0px_#D9B45B]'
                   : isHalloween
@@ -485,9 +494,9 @@ const AchievementsSection = () => {
               <div className="flex flex-col md:flex-row h-full">
                 {/* Image panel */}
                 <div
-                  className={`flex-1 flex items-center justify-center p-3 sm:p-4 min-h-[200px] sm:min-h-[45vh] ${
-                    isComic ? 'bg-[#D9D9D9]' : 'bg-black/5'
-                  }`}
+                  className={`flex-1 items-center justify-center p-3 sm:p-4 min-h-[200px] sm:min-h-[45vh] ${
+                    SHOW_ACHIEVEMENT_IMAGES ? 'flex' : 'hidden'
+                  } ${isComic ? 'bg-[#D9D9D9]' : 'bg-black/5'}`}
                 >
                   <img
                     src={item.image}
@@ -499,7 +508,11 @@ const AchievementsSection = () => {
 
                 {/* Details sidebar */}
                 <div
-                  className={`md:w-72 p-4 sm:p-6 border-t-2 md:border-t-0 md:border-l-4 flex flex-col justify-between ${
+                  className={`${
+                    SHOW_ACHIEVEMENT_IMAGES
+                      ? 'md:w-72 p-4 sm:p-6 border-t-2 md:border-t-0 md:border-l-4'
+                      : 'w-full p-5 sm:p-6'
+                  } flex flex-col justify-between ${
                     isComic
                       ? 'bg-[#FFFFFF] border-[#171717] text-[#171717]'
                       : 'bg-[#FFFFFF] border-black'
