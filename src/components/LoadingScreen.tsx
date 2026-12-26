@@ -248,10 +248,13 @@ const LoadingScreen = ({ onComplete }: LoadingScreenProps) => {
       timelineRef.current = tl;
 
       // Keep stairs strictly closed with GPU layers primed on frame 0
-      gsap.set('.ds-front-upper, .ds-front-lower, .ds-back-upper, .ds-back-lower', {
-        yPercent: 0,
-        force3D: true,
-      });
+      gsap.set(
+        '.ds-front-upper, .ds-front-lower, .ds-back-upper, .ds-back-lower',
+        {
+          yPercent: 0,
+          force3D: true,
+        },
+      );
       gsap.set('.ds-progress', { scaleX: 0, transformOrigin: '50% 50%' });
 
       // 1. Subtle reveal of wordmark and metadata above/below the center seam
