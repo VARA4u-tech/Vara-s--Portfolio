@@ -207,7 +207,7 @@ const LoadingScreen = ({ onComplete }: LoadingScreenProps) => {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [prefersReducedMotion, lenis]);
+  }, [prefersReducedMotion, lenis, finishOnce]);
 
   useGSAPContext(
     () => {
