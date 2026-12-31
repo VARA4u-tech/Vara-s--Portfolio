@@ -1,0 +1,444 @@
+/* Fixed to the visible viewport so opening a phone keyboard leaves the prompt in reach. */
+.term-launch {
+  position: fixed;
+  bottom: max(1.5rem, env(safe-area-inset-bottom));
+  right: 1.5rem;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  color: #101010;
+  background: white;
+  border: 2px solid currentColor;
+  box-shadow: 4px 4px #101010;
+}
+.term-launch:hover {
+  color: white;
+  background: #101010;
+}
+[data-theme='junglee'] .term-launch {
+  color: #283723;
+  background: #f6f7ef;
+  box-shadow: 4px 4px #4b5842;
+}
+[data-theme='halloween'] .term-launch {
+  color: #ff8837;
+  background: #101010;
+  box-shadow: 4px 4px #ff7518;
+}
+
+.vara-terminal[role='dialog'] {
+  --screen: #000;
+  --accent-ink: #fff;
+  --quiet: #b8b8b8;
+  --line: #404040;
+  --gutter: clamp(14px, 4vw, 28px);
+  --inset: 28px;
+  --view-height: 100vh;
+  top: calc(var(--view-top, 0px) + var(--view-height) / 2);
+  width: min(43rem, 100% - var(--inset));
+  height: min(38rem, var(--view-height) - var(--inset));
+  color: #f2f3f4;
+  font-size: 14px;
+  line-height: 1.55;
+  background: var(--screen);
+  border: 1px solid var(--line);
+  box-shadow:
+    5px 5px 0 var(--accent-ink),
+    0 20px 70px #0006;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+@supports (height: 100dvh) {
+  .vara-terminal[role='dialog'] {
+    --view-height: 100dvh;
+  }
+}
+.vara-terminal[role='dialog'][data-maximized='true'] {
+  width: calc(100% - var(--inset));
+  height: calc(var(--view-height) - var(--inset));
+}
+[data-theme='default'] .vara-terminal[role='dialog'] {
+  color: white;
+}
+[data-theme='default'] .vara-terminal ::selection,
+[data-theme='default'] .vara-terminal .term-error {
+  color: black;
+  background-color: white;
+}
+[data-theme='junglee'] .vara-terminal[role='dialog'] {
+  --accent-ink: #bcda9f;
+  --screen: #131a15;
+  --quiet: #b5c4ae;
+  --line: #3c4b3e;
+}
+[data-theme='halloween'] .vara-terminal[role='dialog'] {
+  --accent-ink: #ff903f;
+  --screen: #150f10;
+  --quiet: #c6b5ac;
+  --line: #503329;
+}
+[data-theme='comic'] .vara-terminal[role='dialog'] {
+  --accent-ink: #edc665;
+  --screen: #171717;
+  --line: #4c4942;
+  --quiet: #c9c4bc;
+  border: 2px solid #f6f6f6;
+}
+[data-theme='comic'] .term-bar {
+  background-image: radial-gradient(#ffffff12 1px, transparent 1px);
+  background-size: 5px 5px;
+}
+.term-accent,
+.vara-terminal a {
+  color: var(--accent-ink);
+}
+.term-muted {
+  color: var(--quiet);
+}
+.term-error {
+  color: #ff9797;
+}
+.vara-terminal[data-ink='green'] .term-log {
+  color: #79eea6;
+}
+.vara-terminal[data-ink='amber'] .term-log {
+  color: #ffc458;
+}
+.vara-terminal[data-ink='white'] .term-log {
+  color: white;
+}
+
+.term-bar,
+.term-tools,
+.term-prompt,
+.term-gamebar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.term-bar {
+  padding: 3px 48px 3px 16px;
+  border-bottom: 1px solid var(--line);
+  background-color: #ffffff06;
+  touch-action: none;
+  user-select: none;
+}
+.term-gamebar {
+  padding: 0 6px;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+.vara-terminal button {
+  touch-action: manipulation;
+}
+.vara-terminal :is(button, a):focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: -2px;
+}
+.term-icon,
+.term-tools button,
+.term-primary,
+.term-chip,
+.vara-terminal[role='dialog'] > button:last-child {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  gap: 6px;
+  padding: 0 10px;
+  color: inherit;
+}
+.vara-terminal[role='dialog'] > button:last-child {
+  right: 4px;
+  top: 3px;
+  border-radius: 0;
+  opacity: 1;
+}
+.term-log,
+.term-round,
+.term-trail {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--gutter);
+}
+.term-log {
+  position: relative;
+}
+.term-log > * + * {
+  margin-top: 20px;
+}
+.term-log a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.term-log a:has(.term-muted) {
+  text-decoration: none;
+}
+.term-log a:has(.term-muted):hover {
+  color: white;
+}
+.term-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--quiet);
+  font-weight: bold;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.term-mascot {
+  width: clamp(52px, 13vw, 84px);
+  flex: none;
+  color: var(--accent-ink);
+}
+.term-welcome {
+  display: grid;
+  gap: 20px;
+}
+.term-chip,
+.term-game {
+  background: #ffffff04;
+  border: 1px solid var(--line);
+}
+.term-chip {
+  font-size: 13px;
+}
+.term-game {
+  display: flex;
+  align-items: center;
+  padding: 12px 14px;
+  gap: 13px;
+  text-align: left;
+}
+.term-help {
+  display: grid;
+  grid-template-columns: 9ch 1fr;
+  width: 100%;
+  align-items: center;
+  min-height: 36px;
+  padding: 4px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+.term-tools {
+  border-top: 1px solid var(--line);
+  padding: 0 8px;
+  gap: 0;
+  font-size: 13px;
+  color: var(--quiet);
+}
+.term-prompt {
+  padding: 6px 8px 6px var(--gutter);
+  background: #ffffff08;
+  border-top: 1px solid var(--line);
+  gap: 12px;
+}
+.term-prompt:focus-within {
+  border-color: var(--accent-ink);
+}
+.term-prompt input {
+  flex: 1;
+  background: transparent;
+  color: white;
+  caret-color: var(--accent-ink);
+  font-size: 16px;
+  min-width: 0;
+  min-height: 44px;
+  outline: none;
+}
+.term-prompt input::placeholder {
+  color: var(--quiet);
+}
+.term-primary,
+.term-chip[aria-pressed='true'] {
+  background: var(--accent-ink);
+  color: var(--screen);
+  font-weight: bold;
+}
+.vara-terminal .term-primary:focus-visible {
+  outline-color: var(--screen);
+  outline-offset: -4px;
+}
+@media (hover: hover) {
+  .vara-terminal
+    button:enabled:hover:not(.term-primary, [aria-pressed='true']) {
+    color: var(--accent-ink);
+    background-color: #ffffff0a;
+    border-color: var(--accent-ink);
+  }
+  .vara-terminal a:hover,
+  .term-primary:hover {
+    text-decoration: underline;
+  }
+}
+.term-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  container-type: size;
+  outline: none;
+}
+.term-round,
+.term-trail,
+.term-trail-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.term-round > :first-child,
+.term-trail > :first-child {
+  margin-top: auto;
+}
+.term-round > :last-child,
+.term-trail > :last-child {
+  margin-bottom: auto;
+}
+.term-round > *,
+.term-trail > * {
+  flex-shrink: 0;
+}
+.term-round {
+  max-width: 34rem;
+  width: 100%;
+  align-self: center;
+}
+.term-trail {
+  align-items: center;
+  padding: 12px;
+  text-align: center;
+}
+.term-trail-grid {
+  width: min(100%, 220px);
+  width: min(100%, max(154px, 100cqh - 285px), 340px);
+  border: 1px solid var(--line);
+  touch-action: none;
+}
+.term-trail-controls {
+  align-items: center;
+  max-width: 225px;
+  gap: 8px;
+}
+.term-pad {
+  display: grid;
+  grid-template-areas: '. up .' 'left center right' '. down .';
+  gap: 5px;
+}
+@container (min-width: 480px) {
+  .term-trail {
+    flex-direction: row;
+    justify-content: center;
+  }
+  .term-trail > :first-child,
+  .term-trail > :last-child {
+    margin: 0;
+  }
+  .term-trail-grid {
+    width: min(100cqw - 270px, max(132px, 100cqh - 28px), 395px);
+  }
+}
+@media (pointer: coarse) {
+  .term-help {
+    min-height: 44px;
+  }
+}
+@media (max-width: 639px) {
+  .vara-terminal[role='dialog'] {
+    height: min(44rem, var(--view-height) - var(--inset));
+  }
+}
+@media (max-width: 639px), (max-height: 480px) {
+  .vara-terminal[role='dialog'] {
+    --inset: 18px;
+    box-shadow: 3px 3px var(--accent-ink);
+  }
+  .term-game {
+    padding: 8px 12px;
+  }
+  .term-bar {
+    padding-left: 10px;
+    gap: 4px;
+  }
+  .term-tools {
+    padding-inline: 2px;
+  }
+  .term-round {
+    padding-block: 12px;
+    gap: 12px;
+  }
+}
+/* Keep all four games within reach on small phones and in landscape. */
+@media (max-width: 380px), (max-height: 480px) {
+  .term-log {
+    padding: 12px;
+  }
+  .term-welcome {
+    gap: 12px;
+  }
+  .term-welcome h2 {
+    font-size: 23px;
+    line-height: 1.2;
+  }
+  .term-welcome .term-label {
+    letter-spacing: 0.035em;
+    margin-bottom: 6px;
+  }
+  .term-welcome p {
+    font-size: 12px;
+  }
+  .term-mascot {
+    width: 46px;
+  }
+  .term-welcome .term-shortcuts {
+    gap: 4px;
+  }
+  .term-welcome .term-chip {
+    font-size: 12px;
+    padding-inline: 6px;
+  }
+  .term-arcade .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .term-game {
+    flex-direction: column;
+    gap: 4px;
+    font-size: 13px;
+    padding: 8px 4px;
+    text-align: center;
+  }
+  .term-game .term-muted,
+  .term-game > svg:last-child {
+    display: none;
+  }
+}
+@media (min-width: 610px) and (max-height: 480px) {
+  .term-welcome {
+    grid-template-columns: 1fr 1fr;
+  }
+  .term-welcome .term-arcade {
+    grid-area: 1 / 2 / 4 / 3;
+  }
+}
+@media (max-height: 360px) {
+  .term-bar {
+    display: none;
+  }
+  .term-gamebar,
+  .term-tools {
+    padding-right: 50px;
+  }
+  .term-tools {
+    order: -1;
+  }
+  .vara-terminal[role='dialog'] > button:last-child {
+    top: 0;
+  }
+}
