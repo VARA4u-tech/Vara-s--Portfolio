@@ -57,7 +57,8 @@ const EducationSection = () => {
 
         if (prefersReducedMotion || revealedRef.current.has(idx)) {
           if (rail) gsap.set(rail, { scaleY: 1, clearProps: 'transform' });
-          if (head) gsap.set(head, { opacity: 1, y: 0, clearProps: 'transform' });
+          if (head)
+            gsap.set(head, { opacity: 1, y: 0, clearProps: 'transform' });
           if (bullets.length) {
             gsap.set(bullets, { opacity: 1, y: 0, clearProps: 'transform' });
           }
