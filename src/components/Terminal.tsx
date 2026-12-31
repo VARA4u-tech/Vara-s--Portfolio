@@ -1,10 +1,29 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
-  X,
-  Terminal as TerminalIcon,
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
+import {
+  CornerDownLeft,
+  Gamepad2,
   Maximize2,
   Minimize2,
+  Palette,
+  Terminal as TerminalIcon,
+  Trash2,
 } from 'lucide-react';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 import {
   playTerminalOpen,
   playTerminalClose,
@@ -13,630 +32,356 @@ import {
   playError,
   playClick,
 } from '@/hooks/useSoundEffects';
-import { useIsMobile } from '@/hooks/use-mobile';
-import { PROFILE, SOCIAL_LINKS, getSocialLink } from '@/data/constants';
-import { useHalloween, useComic, useJunglee } from '@/context/ThemeContext';
+import { useTheme } from '@/context/ThemeContext';
+import {
+  isGame,
+  resolveCommand,
+  siteTheme,
+  suggestions,
+  THEMES,
+  type Game,
+} from './terminal/commands';
+import { Welcome } from './terminal/Output';
+import { reply } from './terminal/reply';
+import './terminal/terminal.css';
 
-interface CommandOutput {
+const Arcade = lazy(() => import('./terminal/Arcade'));
+
+interface Entry {
   id: number;
-  type: 'command' | 'response' | 'error';
-  content: React.ReactNode;
+  command: string;
+  output: ReactNode;
+}
+
+// Follow the visible area when the on-screen keyboard covers the layout viewport.
+function useTerminalViewport(open: boolean) {
+  const panel = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const viewport = window.visualViewport;
+    if (!open || !viewport) return;
+    const update = () => {
+      const style = panel.current?.style;
+      style?.setProperty('--view-height', viewport.height + 'px');
+      style?.setProperty('--view-top', viewport.offsetTop + 'px');
+    };
+    const frame = requestAnimationFrame(update);
+    viewport.addEventListener('resize', update);
+    viewport.addEventListener('scroll', update);
+    return () => {
+      cancelAnimationFrame(frame);
+      viewport.removeEventListener('resize', update);
+      viewport.removeEventListener('scroll', update);
+    };
+  }, [open]);
+  return panel;
 }
 
 const Terminal = () => {
-  const { isHalloween } = useHalloween();
-  const { isComic } = useComic();
-  const { isJunglee } = useJunglee();
-  const [isOpen, setIsOpen] = useState(false);
-  const [isMaximized, setIsMaximized] = useState(false);
-  const [terminalTheme, setTerminalTheme] = useState('text-white/90');
+  const { theme, setTheme } = useTheme();
+  const [open, setOpen] = useState(false);
+  const [maximized, setMaximized] = useState(false);
+  const [ink, setInk] = useState('auto');
+  const [welcome, setWelcome] = useState(true);
+  const [entries, setEntries] = useState<Entry[]>([]);
+  const [game, setGame] = useState<Game | null>(null);
   const [input, setInput] = useState('');
-  const [gameMode, setGameMode] = useState(false);
-  const [targetNumber, setTargetNumber] = useState(0);
-  const [attempts, setAttempts] = useState(0);
-  const [commandLog, setCommandLog] = useState<string[]>([]);
-  const [commandLogIndex, setCommandLogIndex] = useState(-1);
-  const isMobile = useIsMobile();
-  const [history, setHistory] = useState<CommandOutput[]>([
-    {
-      id: 0,
-      type: 'response',
-      content: (
-        <div className="mb-2">
-          <p>Welcome to Vara's Portfolio Terminal v1.0.0</p>
-          <p>
-            I am a conversational AI. Type{' '}
-            <span className="text-green-400">help</span> for commands, or just
-            chat with me!
-          </p>
-        </div>
-      ),
-    },
-  ]);
+  const commandLog = useRef<string[]>([]);
+  const index = useRef(-1);
+  const draft = useRef('');
+  const id = useRef(0);
+  const swipeY = useRef<number | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const panel = useTerminalViewport(open);
 
-  // Focus input when clicking anywhere in the terminal
-  const handleTerminalClick = () => {
-    inputRef.current?.focus();
-  };
-
-  // Scroll to bottom on new history
-  useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+  const changeOpen = useCallback((next: boolean) => {
+    if (next) playTerminalOpen();
+    else {
+      playTerminalClose();
+      setGame(null);
+      setInput('');
+      index.current = -1;
     }
-  }, [history, isOpen]);
+    setOpen(next);
+  }, []);
 
-  // Global keyboard shortcut
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-        e.preventDefault();
-        setIsOpen((prev) => {
-          const next = !prev;
-          if (next) playTerminalOpen();
-          else playTerminalClose();
-          return next;
-        });
-      }
-      if (e.key === 'Escape' && isOpen) {
-        playTerminalClose();
-        setIsOpen(false);
+    const toggle = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        if (
+          !event.repeat &&
+          !document.querySelector('[aria-label="Loading portfolio"]')
+        )
+          changeOpen(!open);
       }
     };
+    window.addEventListener('keydown', toggle);
+    return () => window.removeEventListener('keydown', toggle);
+  }, [open, changeOpen]);
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen]);
+  const scrollToResponse = useCallback(() => {
+    const log = scrollRef.current;
+    if (!log) return;
+    // Keep the greeting visible on small screens and start long replies at the command.
+    const last = log.lastElementChild;
+    log.scrollTop =
+      entries.length && last instanceof HTMLElement ? last.offsetTop - 12 : 0;
+  }, [entries]);
+  useLayoutEffect(() => {
+    if (open && !game) scrollToResponse();
+  }, [open, game, scrollToResponse]);
 
-  const github = getSocialLink('github');
-  const linkedin = getSocialLink('linkedin');
+  const focusPrompt = () => {
+    if (!window.matchMedia('(pointer: coarse)').matches)
+      inputRef.current?.focus({ preventScroll: true });
+  };
 
-  const getCommandResponse = useCallback(
-    (cmd: string): React.ReactNode | null => {
-      switch (cmd) {
-        case 'help':
-          return (
-            <div className="grid grid-cols-[100px_1fr] gap-x-4 gap-y-1">
-              <span className="text-green-400">ls</span>{' '}
-              <span>List available files</span>
-              <span className="text-green-400">cat [file]</span>{' '}
-              <span>Read a file</span>
-              <span className="text-green-400">about</span>{' '}
-              <span>Learn about me</span>
-              <span className="text-green-400">skills</span>{' '}
-              <span>View technical skills</span>
-              <span className="text-green-400">projects</span>{' '}
-              <span>List recent projects</span>
-              <span className="text-green-400">contact</span>{' '}
-              <span>How to reach me</span>
-              <span className="text-green-400">theme [t]</span>{' '}
-              <span>Change theme (green, amber, white)</span>
-              <span className="text-green-400">play</span>{' '}
-              <span>Play a minigame</span>
-              <span className="text-green-400">clear</span>{' '}
-              <span>Clear the terminal</span>
-              <span className="text-green-400">exit</span>{' '}
-              <span>Close terminal</span>
-            </div>
-          );
-        case 'ls':
-          return (
-            <div className="grid grid-cols-2 gap-2 text-blue-400">
-              <span>README.md</span>
-              <span>experience.txt</span>
-              <span>education.txt</span>
-              <span>roadmap.sh</span>
-            </div>
-          );
-        case 'cat readme.md':
-          return "Vara's Portfolio v1.0.0. Built with React, TypeScript, and a reckless amount of neobrutalism.";
-        case 'cat experience.txt':
-          return 'Freelance Developer @ AOTMS. Built scalable transport systems and loved every second of it.';
-        case 'cat education.txt':
-          return 'Currently exploring the depths of CSE, specializing in Blockchain and AI.';
-        case 'cat roadmap.sh':
-          return 'Next up: Master Aptos Move, scale AI Voice Editor, and keep vibe coding.';
-        case 'about':
-          return `I'm ${PROFILE.name}, a passionate developer specializing in Flutter, React, and Blockchain technologies. I love building modern, high-performance applications.`;
-        case 'skills':
-          return (
-            <div>
-              <p className="mb-1 text-yellow-400">CORE STACK:</p>
-              <p>• Supabase / Framer Motion</p>
-              <p>• React / TypeScript</p>
-              <p>• Firebase / Node.js</p>
-              <p>• Blockchain (Aptos/Move)</p>
-            </div>
-          );
-        case 'projects':
-          return (
-            <div className="flex flex-col gap-1">
-              <p className="mb-1 text-purple-400">RECENT WORK:</p>
-              <a href="#projects" className="text-blue-400 hover:underline">
-                1. Vidyalaya (LATEST)
-              </a>
-              <a href="#projects" className="text-blue-400 hover:underline">
-                2. LOGICIA — AI Logic Brain
-              </a>
-              <a href="#projects" className="text-blue-400 hover:underline">
-                3. Lakshmi Fashion Designers
-              </a>
-              <a href="#projects" className="text-blue-400 hover:underline">
-                4. AI Voice Editor
-              </a>
-            </div>
-          );
-        case 'contact':
-          return (
-            <div>
-              <p className="text-red-400 mb-1">REACH OUT:</p>
-              <p>
-                Email:{' '}
-                <a
-                  href={`mailto:${PROFILE.email}`}
-                  className="text-white hover:underline"
-                >
-                  {PROFILE.email}
-                </a>
-              </p>
-              <p>
-                LinkedIn:{' '}
-                <a
-                  href={linkedin.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-white hover:underline"
-                >
-                  LinkedIn Profile
-                </a>
-              </p>
-              <p>
-                GitHub:{' '}
-                <a
-                  href={github.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-white hover:underline"
-                >
-                  {github.href.replace('https://', '')}
-                </a>
-              </p>
-            </div>
-          );
-        default:
-          return null;
-      }
-    },
-    [github, linkedin],
-  );
-
-  const processQuery = useCallback(
-    (input: string): React.ReactNode | null => {
-      const lower = input.toLowerCase();
-
-      // Greeting
-      if (lower.match(/^(hi|hello|hey|greetings)/)) {
-        return "Hello! I'm Vara's virtual assistant. How can I help you today?";
-      }
-
-      // About
-      if (lower.match(/(who|about|author|creator|developer)/)) {
-        return getCommandResponse('about');
-      }
-
-      // Skills
-      if (lower.match(/(skill|stack|tech|language|framework)/)) {
-        return getCommandResponse('skills');
-      }
-
-      // Projects
-      if (lower.match(/(project|work|app|site|portfolio)/)) {
-        return getCommandResponse('projects');
-      }
-
-      // Contact
-      if (lower.match(/(contact|email|reach|hire|github|linkedin)/)) {
-        return getCommandResponse('contact');
-      }
-
-      return null;
-    },
-    [getCommandResponse],
-  );
-
-  const handleCommand = useCallback(
-    (cmd: string) => {
-      const trimmedCmd = cmd.trim();
-      if (!trimmedCmd) return;
-
-      // Add to command log for arrow-key history
-      setCommandLog((prev) => [...prev, trimmedCmd]);
-      setCommandLogIndex(-1);
-
-      const newHistory: CommandOutput[] = [
-        ...history,
-        {
-          id: Date.now(),
-          type: 'command',
-          content: `${gameMode ? 'game@portfolio:~$' : 'guest@portfolio:~$'} ${cmd}`,
-        },
-      ];
-
-      if (gameMode) {
-        const num = parseInt(trimmedCmd);
-        if (
-          trimmedCmd.toLowerCase() === 'exit' ||
-          trimmedCmd.toLowerCase() === 'quit'
-        ) {
-          setGameMode(false);
-          newHistory.push({
-            id: Date.now() + 1,
-            type: 'response',
-            content: <span className="text-yellow-400">Exited game mode.</span>,
-          });
-          playTerminalClose();
-        } else if (isNaN(num)) {
-          newHistory.push({
-            id: Date.now() + 1,
-            type: 'error',
-            content: (
-              <span className="text-red-400">
-                Please enter a valid number, or type 'exit' to quit.
-              </span>
-            ),
-          });
-          playError();
-        } else {
-          const newAttempts = attempts + 1;
-          setAttempts(newAttempts);
-          if (num === targetNumber) {
-            setGameMode(false);
-            newHistory.push({
-              id: Date.now() + 1,
-              type: 'response',
-              content: (
-                <span className="text-green-400">
-                  🎉 Correct! You guessed the number {targetNumber} in{' '}
-                  {newAttempts} attempts!
-                </span>
-              ),
-            });
-            playSuccess();
-          } else if (num < targetNumber) {
-            newHistory.push({
-              id: Date.now() + 1,
-              type: 'response',
-              content: (
-                <span className="text-blue-400">
-                  Too low! Try a higher number.
-                </span>
-              ),
-            });
-            playKeyTick();
-          } else {
-            newHistory.push({
-              id: Date.now() + 1,
-              type: 'response',
-              content: (
-                <span className="text-blue-400">
-                  Too high! Try a lower number.
-                </span>
-              ),
-            });
-            playKeyTick();
-          }
-        }
-        setHistory(newHistory);
-        return;
-      }
-
-      const [cmdName, ...args] = trimmedCmd.toLowerCase().split(' ');
-
-      if (cmdName === 'clear') {
-        playClick();
-        setHistory([]);
-        return;
-      }
-
-      if (cmdName === 'play') {
-        const generatedNumber = Math.floor(Math.random() * 100) + 1;
-        setTargetNumber(generatedNumber);
-        setAttempts(0);
-        setGameMode(true);
-        newHistory.push({
-          id: Date.now() + 1,
-          type: 'response',
-          content: (
-            <div className="text-yellow-400">
-              <p>
-                🎮 <b>Number Guessing Game Started!</b> 🎮
-              </p>
-              <p>I have picked a number between 1 and 100.</p>
-              <p>Enter your guess below, or type 'exit' to quit.</p>
-            </div>
-          ),
-        });
-        playSuccess();
-        setHistory(newHistory);
-        return;
-      }
-
-      if (cmdName === 'exit') {
-        playTerminalClose();
-        setIsOpen(false);
-        return;
-      }
-
-      if (cmdName === 'theme') {
-        const t = args[0];
-        if (t === 'green') {
-          setTerminalTheme('text-green-400');
-          playSuccess();
-        } else if (t === 'amber' || t === 'yellow') {
-          setTerminalTheme('text-amber-400');
-          playSuccess();
-        } else if (t === 'white') {
-          setTerminalTheme('text-white/90');
-          playSuccess();
-        } else {
-          playError();
-        }
-        return;
-      }
-
-      // Try exact command match
-      let response = getCommandResponse(trimmedCmd.toLowerCase());
-
-      // If no exact match, try natural language processing
-      if (!response) {
-        response = processQuery(trimmedCmd);
-      }
-
-      // Default fallback
-      if (!response) {
-        playError();
-        response = (
-          <span className="text-red-400">
-            Command not understood. Try asking "who are you?", "show skills", or
-            type 'help'.
-          </span>
-        );
-      } else {
-        playSuccess();
-      }
-
-      newHistory.push({
-        id: Date.now() + 1,
-        type: 'response',
-        content: response,
-      });
-
-      setHistory(newHistory);
-    },
-    [
-      history,
-      gameMode,
-      attempts,
-      targetNumber,
-      getCommandResponse,
-      processQuery,
-    ],
-  );
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!input.trim()) return;
-    handleCommand(input);
+  function run(raw: string) {
+    const text = raw.trim();
+    if (!text) return;
+    const command = resolveCommand(text);
     setInput('');
-  };
+    index.current = -1;
+    commandLog.current = [...commandLog.current.slice(-49), text];
 
-  /** Arrow-key command history navigation */
-  const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      if (commandLog.length === 0) return;
-      const nextIndex =
-        commandLogIndex === -1
-          ? commandLog.length - 1
-          : Math.max(0, commandLogIndex - 1);
-      setCommandLogIndex(nextIndex);
-      setInput(commandLog[nextIndex]);
-    } else if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      if (commandLogIndex === -1) return;
-      const nextIndex = commandLogIndex + 1;
-      if (nextIndex >= commandLog.length) {
-        setCommandLogIndex(-1);
-        setInput('');
-      } else {
-        setCommandLogIndex(nextIndex);
-        setInput(commandLog[nextIndex]);
+    if (command === 'exit') return changeOpen(false);
+    if (isGame(command)) {
+      playClick();
+      setGame(command);
+      return;
+    }
+    focusPrompt();
+    if (command === 'clear' || command === 'home') {
+      setEntries([]);
+      setWelcome(command === 'home');
+      playClick();
+      return;
+    }
+
+    let output: ReactNode;
+    if (command.startsWith('theme ')) {
+      const value = command.slice(6);
+      const next = siteTheme(value);
+      if (next) {
+        setTheme(next);
+        setInk('auto');
+        output = THEMES[next].name + ' selected. ' + THEMES[next].hint;
+      } else if (
+        ['green', 'amber', 'yellow', 'white', 'auto'].includes(value)
+      ) {
+        if (theme === 'default' && value !== 'white' && value !== 'auto') {
+          output = 'Classic uses black and white only.';
+        } else {
+          setInk(value === 'yellow' ? 'amber' : value);
+          output = 'Console text set to ' + value + '.';
+        }
+      }
+    } else {
+      output = reply(command, text, run);
+    }
+    if (!output) {
+      playError();
+      output = (
+        <span className="term-error">
+          Unknown command. Try help, play or theme.
+        </span>
+      );
+    } else playSuccess();
+    const entry = { id: ++id.current, command: text, output };
+    setEntries((previous) => [...previous.slice(-39), entry]);
+  }
+
+  function handleKeys(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (event.nativeEvent.isComposing) return;
+    const log = commandLog.current;
+    if (event.key === 'Tab' && input && !event.shiftKey) {
+      const matches = suggestions.filter((item) =>
+        item.startsWith(input.toLowerCase()),
+      );
+      if (matches.length === 1 && input !== matches[0]) {
+        event.preventDefault();
+        setInput(matches[0]);
       }
     }
-  };
-
-  const [touchStart, setTouchStart] = useState<number | null>(null);
-
-  const handleTouchStart = (e: React.TouchEvent) => {
-    setTouchStart(e.targetTouches[0].clientY);
-  };
-
-  const handleTouchMove = (e: React.TouchEvent) => {
-    if (touchStart === null) return;
-    const currentTouch = e.targetTouches[0].clientY;
-    const diff = currentTouch - touchStart;
-
-    // Swipe down to close (threshold 100px)
-    if (diff > 100) {
-      playTerminalClose();
-      setIsOpen(false);
-      setTouchStart(null);
+    if (event.key === 'ArrowUp' && log.length) {
+      event.preventDefault();
+      if (index.current === -1) draft.current = input;
+      index.current =
+        index.current === -1 ? log.length - 1 : Math.max(0, index.current - 1);
+      setInput(log[index.current]);
+    } else if (event.key === 'ArrowDown' && index.current !== -1) {
+      event.preventDefault();
+      if (++index.current >= log.length) index.current = -1;
+      setInput(index.current === -1 ? draft.current : log[index.current]);
     }
-  };
+  }
 
-  const handleTouchEnd = () => {
-    setTouchStart(null);
-  };
-
-  if (!isOpen) {
-    return (
-      <div className="fixed bottom-6 right-6 z-50 group">
-        <div
-          className={`absolute bottom-full mb-2 left-1/2 -translate-x-1/2 px-2 py-1 text-[10px] rounded-none opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none ${
-            isJunglee
-              ? 'bg-black text-[#8A9A86] border border-black'
-              : 'bg-black text-white'
-          }`}
-        >
-          {isMobile ? 'Terminal' : 'Ctrl + K'}
-        </div>
-        <button
-          onClick={() => {
-            playTerminalOpen();
-            setIsOpen(true);
-          }}
-          className={`p-3 transition-all duration-300 active:scale-95 rounded-none ${
-            isComic
-              ? 'bg-[#171717] border-2 border-[#D9D9D9] text-[#D9B45B] shadow-[4px_4px_0px_#B58B32] hover:bg-[#D9B45B] hover:text-[#171717] hover:border-[#171717]'
-              : isHalloween
-                ? 'bg-white border border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:bg-black hover:text-[#FF7518] hover:border-[#FF7518] hover:shadow-[4px_4px_0px_0px_#FF7518]'
-                : isJunglee
-                  ? 'bg-white border border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:bg-black hover:text-[#8A9A86] hover:border-[#4B5842] hover:shadow-[4px_4px_0px_0px_#4B5842]'
-                  : 'bg-white border border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:bg-black hover:text-white'
-          }`}
-          aria-label="Open Terminal"
-        >
-          <TerminalIcon className="w-5 h-5" />
-        </button>
-      </div>
-    );
+  function leaveGame() {
+    setGame(null);
+    requestAnimationFrame(() => {
+      if (window.matchMedia('(pointer: coarse)').matches)
+        panel.current?.focus({ preventScroll: true });
+      else focusPrompt();
+    });
   }
 
   return (
-    <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-lg p-4 animate-in fade-in duration-500"
-      onClick={() => setIsOpen(false)}
-      onTouchStart={handleTouchStart}
-      onTouchMove={handleTouchMove}
-      onTouchEnd={handleTouchEnd}
-    >
-      <div
-        className={`w-full transition-all duration-700 flex flex-col font-mono text-sm md:text-base selection:bg-white/20 active:border-white/40 rounded-none overflow-hidden ${
-          isJunglee
-            ? 'bg-[#121612] border-2 border-[#4B5842] shadow-[0_45px_100px_-20px_rgba(0,0,0,0.8),0_0_25px_rgba(75,88,66,0.3)]'
-            : 'bg-[#0c0c0c] border border-white/30 shadow-[0_45px_100px_-20px_rgba(0,0,0,0.8),0_12px_24px_-12px_rgba(255,255,255,0.2),12px_12px_0px_0px_rgba(255,255,255,0.05)]'
-        } ${isMaximized ? 'h-[95vh] w-[95vw]' : 'max-w-2xl h-[600px]'}`}
-        style={{
-          transform: isMaximized
-            ? 'none'
-            : 'perspective(1500px) rotateX(1.5deg) rotateY(-1.5deg) scale(1.01)',
-          transformStyle: 'preserve-3d',
-        }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="absolute inset-0 pointer-events-none bg-gradient-to-tr from-white/5 to-transparent opacity-50 z-0" />
-        {/* Drag indicator for mobile */}
-        <div className="md:hidden w-12 h-1.5 bg-white/20 rounded-none mx-auto mt-2" />
-
-        {/* Header */}
-        <div className="flex items-center justify-between px-4 py-2 border-b border-white/10 bg-[#1a1a1a]">
-          <div className="flex items-center gap-2">
-            <div
-              className="w-3 h-3 rounded-none bg-red-500 hover:bg-red-600 cursor-pointer active:scale-90 transition-transform"
-              onClick={() => {
-                playTerminalClose();
-                setIsOpen(false);
-              }}
-              role="button"
-              aria-label="Close terminal"
-            />
-            <div
-              className="w-3 h-3 rounded-none bg-yellow-500 hover:bg-yellow-600 cursor-pointer active:scale-90 transition-transform"
-              onClick={() => setIsMaximized(!isMaximized)}
-              role="button"
-              aria-label="Toggle maximize"
-            />
-            <div
-              className="w-3 h-3 rounded-none bg-green-500 hover:bg-green-600 cursor-pointer"
-              role="button"
-              aria-label="Minimize"
-            />
-            <span className="ml-2 text-white/60 text-xs">
-              guest@vara-portfolio:~
-            </span>
-          </div>
-          <div className="flex items-center gap-3 text-white/40">
-            <button
-              onClick={() => setIsMaximized(!isMaximized)}
-              className="hover:text-white"
-              aria-label={isMaximized ? 'Restore window' : 'Maximize window'}
-            >
-              {isMaximized ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
-            </button>
-            <button
-              onClick={() => {
-                playTerminalClose();
-                setIsOpen(false);
-              }}
-              className="hover:text-white"
-              aria-label="Close terminal"
-            >
-              <X size={14} />
-            </button>
-          </div>
-        </div>
-
-        {/* content */}
-        <div
-          className={`flex-1 overflow-y-auto p-4 selection:bg-white/20 terminal-scrollbar ${terminalTheme}`}
-          ref={scrollRef}
-          onClick={handleTerminalClick}
+    <Dialog open={open} onOpenChange={changeOpen}>
+      <DialogTrigger asChild>
+        <button
+          className="term-launch"
+          aria-label="Open Terminal"
+          title="Terminal (Ctrl / ⌘ + K)"
         >
-          {history.map((entry) => (
-            <div key={entry.id} className="mb-2 break-words">
-              {entry.content}
-            </div>
-          ))}
-
-          <form onSubmit={handleSubmit} className="flex items-center gap-2">
-            <span
-              className={`shrink-0 font-bold ${
-                isJunglee
-                  ? 'text-[#8A9A86]'
-                  : isComic
-                    ? 'text-[#D9B45B]'
-                    : isHalloween
-                      ? 'text-[#FF7518]'
-                      : 'text-green-400'
-              }`}
-            >
-              {gameMode
-                ? 'game@portfolio:~$'
-                : isJunglee
-                  ? 'zen@architecture:~$'
-                  : 'guest@portfolio:~$'}
-            </span>
-            <input
-              ref={inputRef}
-              type="text"
-              value={input}
-              onChange={(e) => {
-                setInput(e.target.value);
-                playKeyTick();
-              }}
-              onKeyDown={handleInputKeyDown}
-              className="flex-1 bg-transparent border-none outline-none text-white focus:ring-0 p-0"
-              autoFocus
-              spellCheck={false}
-              autoComplete="off"
-              aria-label="Terminal input"
-            />
-          </form>
+          <TerminalIcon size={21} />
+        </button>
+      </DialogTrigger>
+      <DialogContent
+        ref={panel}
+        data-lenis-prevent=""
+        data-ink={theme === 'default' ? 'auto' : ink}
+        data-maximized={maximized}
+        className="vara-terminal !flex flex-col !gap-0 !rounded-none !p-0 !max-w-none !animate-none z-[110] font-mono"
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          if (window.matchMedia('(pointer: coarse)').matches)
+            panel.current?.focus({ preventScroll: true });
+          else focusPrompt();
+          // The portal can mount after the opening layout effect.
+          scrollToResponse();
+        }}
+        onEscapeKeyDown={(event) => {
+          if (game) {
+            event.preventDefault();
+            leaveGame();
+          }
+        }}
+      >
+        <DialogDescription className="sr-only">
+          Explore Vara’s portfolio or play a game. Escape returns from a game or
+          closes the terminal.
+        </DialogDescription>
+        <div
+          className="term-bar"
+          onTouchStart={(event) => {
+            swipeY.current = event.touches[0].clientY;
+          }}
+          onTouchEnd={(event) => {
+            if (
+              swipeY.current !== null &&
+              event.changedTouches[0].clientY - swipeY.current > 100
+            )
+              changeOpen(false);
+            swipeY.current = null;
+          }}
+        >
+          <TerminalIcon size={18} aria-hidden className="term-accent" />
+          <DialogTitle className="text-sm tracking-tight">
+            vara.sh<span className="sr-only"> terminal</span>
+          </DialogTitle>
+          <span className="term-muted text-xs ml-auto">
+            {THEMES[theme].name}
+          </span>
+          <button
+            className="term-icon"
+            onClick={() => setMaximized(!maximized)}
+            aria-label={maximized ? 'Restore window' : 'Maximize window'}
+          >
+            {maximized ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+          </button>
         </div>
-      </div>
-    </div>
+        {game && open ? (
+          <Suspense
+            fallback={
+              <p role="status" className="p-5">
+                Loading arcade…
+              </p>
+            }
+          >
+            <Arcade game={game} leave={leaveGame} />
+          </Suspense>
+        ) : (
+          <>
+            <div
+              ref={scrollRef}
+              role="log"
+              aria-label="Terminal history"
+              className="term-log terminal-scrollbar"
+              onClick={(event) => {
+                if (
+                  !(event.target as Element).closest('button,a') &&
+                  !window.getSelection()?.toString()
+                )
+                  focusPrompt();
+              }}
+            >
+              {welcome && <Welcome run={run} />}
+              {entries.map((entry) => (
+                <div key={entry.id} className="space-y-2">
+                  <p className="term-accent font-semibold">$ {entry.command}</p>
+                  {entry.output}
+                </div>
+              ))}
+            </div>
+            <div className="term-tools">
+              <button onClick={() => run('help')}>help</button>
+              <button onClick={() => run('play')}>
+                <Gamepad2 size={16} aria-hidden />
+                play
+              </button>
+              <button onClick={() => run('theme')}>
+                <Palette size={15} aria-hidden />
+                theme
+              </button>
+              <button
+                className="ml-auto"
+                onClick={() => run('clear')}
+                aria-label="Clear terminal"
+              >
+                <Trash2 size={15} />
+              </button>
+            </div>
+            <form
+              className="term-prompt"
+              onSubmit={(event) => {
+                event.preventDefault();
+                run(input);
+              }}
+            >
+              <span aria-hidden className="term-accent font-bold">
+                <span className="hidden sm:inline">guest@vara:~</span>$
+              </span>
+              <input
+                ref={inputRef}
+                aria-label="Terminal input"
+                autoComplete="off"
+                autoCorrect="off"
+                spellCheck={false}
+                autoCapitalize="none"
+                enterKeyHint="send"
+                placeholder="Type a command…"
+                maxLength={240}
+                value={input}
+                onChange={(event) => {
+                  setInput(event.target.value);
+                  index.current = -1;
+                  playKeyTick();
+                }}
+                onKeyDown={handleKeys}
+              />
+              <button
+                type="submit"
+                className="term-primary"
+                aria-label="Run command"
+              >
+                <CornerDownLeft size={18} />
+              </button>
+            </form>
+          </>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 };
 
