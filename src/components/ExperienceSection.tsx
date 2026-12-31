@@ -61,8 +61,10 @@ const ExperienceSection = () => {
         if (prefersReducedMotion) {
           gsap.set(rails, { scaleY: 1, transformOrigin: 'top center' });
           gsap.set(nodes, { scale: 1, opacity: 1, clearProps: 'transform' });
-          if (meta) gsap.set(meta, { opacity: 1, x: 0, y: 0, clearProps: 'transform' });
-          if (body) gsap.set(body, { opacity: 1, x: 0, y: 0, clearProps: 'transform' });
+          if (meta)
+            gsap.set(meta, { opacity: 1, x: 0, y: 0, clearProps: 'transform' });
+          if (body)
+            gsap.set(body, { opacity: 1, x: 0, y: 0, clearProps: 'transform' });
           return;
         }
 
@@ -88,8 +90,10 @@ const ExperienceSection = () => {
         // Skip re-hiding items already revealed (e.g. when toggling themes)
         if (revealedRef.current.has(idx)) {
           gsap.set(nodes, { scale: 1, opacity: 1, clearProps: 'transform' });
-          if (meta) gsap.set(meta, { opacity: 1, x: 0, y: 0, clearProps: 'transform' });
-          if (body) gsap.set(body, { opacity: 1, x: 0, y: 0, clearProps: 'transform' });
+          if (meta)
+            gsap.set(meta, { opacity: 1, x: 0, y: 0, clearProps: 'transform' });
+          if (body)
+            gsap.set(body, { opacity: 1, x: 0, y: 0, clearProps: 'transform' });
           return;
         }
 
