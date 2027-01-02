@@ -27,6 +27,17 @@
   background: #101010;
   box-shadow: 4px 4px #ff7518;
 }
+[data-theme='space'] .term-launch {
+  color: #f4f4f5;
+  background: #08080a;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: none;
+}
+[data-theme='space'] .term-launch:hover {
+  color: #08080a;
+  background: #f4f4f5;
+  border-color: #f4f4f5;
+}
 
 .vara-terminal[role='dialog'] {
   --screen: #000;
@@ -89,6 +100,23 @@
 [data-theme='comic'] .term-bar {
   background-image: radial-gradient(#ffffff12 1px, transparent 1px);
   background-size: 5px 5px;
+}
+[data-theme='space'] .vara-terminal[role='dialog'] {
+  --accent-ink: #f4f4f5;
+  --screen: #08080a;
+  --quiet: #a1a1aa;
+  --line: rgba(255, 255, 255, 0.2);
+  color: #f4f4f5;
+  background: #111114;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.72);
+}
+[data-theme='space'] .vara-terminal ::selection {
+  color: #08080a;
+  background-color: #f4f4f5;
+}
+[data-theme='space'] .term-bar {
+  background-color: rgba(255, 255, 255, 0.03);
 }
 .term-accent,
 .vara-terminal a {
@@ -359,6 +387,9 @@
   .vara-terminal[role='dialog'] {
     --inset: 18px;
     box-shadow: 3px 3px var(--accent-ink);
+  }
+  [data-theme='space'] .vara-terminal[role='dialog'] {
+    box-shadow: none;
   }
   .term-game {
     padding: 8px 12px;
