@@ -44,6 +44,22 @@ export default defineConfig({
         './src/hooks/useZenInkRain.ts',
         './src/stubs/zen/useZenInkRain.ts',
       ),
+      '@space-private/SpaceGlobalLayer': resolveZenModule(
+        './src/components/space/SpaceGlobalLayer.tsx',
+        './src/stubs/space/SpaceGlobalLayer.tsx',
+      ),
+      '@space-private/SpaceHeroDecor': resolveZenModule(
+        './src/components/space/SpaceHeroDecor.tsx',
+        './src/stubs/space/SpaceHeroDecor.tsx',
+      ),
+      '@space-private/SpaceSectionAccent': resolveZenModule(
+        './src/components/space/SpaceSectionAccent.tsx',
+        './src/stubs/space/SpaceSectionAccent.tsx',
+      ),
+      '@space-private/SpaceFooterHorizon': resolveZenModule(
+        './src/components/space/SpaceFooterHorizon.tsx',
+        './src/stubs/space/SpaceFooterHorizon.tsx',
+      ),
       '@': path.resolve(__dirname, './src'),
     },
   },
