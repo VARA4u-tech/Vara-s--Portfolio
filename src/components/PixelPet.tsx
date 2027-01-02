@@ -89,8 +89,8 @@ const SLEEP_AFTER_MS = 15_000;
 
 // ─── Component ───────────────────────────────────────────────────────────────
 const PixelPet = () => {
-  const { isJunglee } = useTheme();
-  if (isJunglee) return null;
+  const { isJunglee, isSpace } = useTheme();
+  if (isJunglee || isSpace) return null;
   return <PixelPetInner />;
 };
 
