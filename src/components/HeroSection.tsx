@@ -29,7 +29,7 @@ import { useZenInkRain } from '@zen-private/useZenInkRain';
 import { useParticleAssembly } from '@/hooks/useParticleAssembly';
 import { useTypewriter } from '@/hooks/useTypewriter';
 const ResumeModal = lazy(() => import('./ResumeModal'));
-import { useHalloween, useComic, useJunglee } from '@/context/ThemeContext';
+import { useTheme } from '@/context/ThemeContext';
 import SpiderWeb from './halloween/SpiderWeb';
 import GraveyardTrees from './halloween/GraveyardTrees';
 import ComicBurst from './comic/ComicBurst';
@@ -37,6 +37,7 @@ import ComicSpeechBubble from './comic/ComicSpeechBubble';
 import ComicActionLines from './comic/ComicActionLines';
 import ZenBambooGrove from '@zen-private/ZenBambooGrove';
 import ZenHeroDecor from '@zen-private/ZenHeroDecor';
+import SpaceHeroDecor from '@space-private/SpaceHeroDecor';
 
 const roles = [
   'Full Stack Developer',
@@ -58,9 +59,7 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
 };
 
 const HeroSection = () => {
-  const { isHalloween } = useHalloween();
-  const { isComic } = useComic();
-  const { isJunglee } = useJunglee();
+  const { isHalloween, isComic, isJunglee, isSpace } = useTheme();
   const [isResumeOpen, setIsResumeOpen] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const assembleCanvasRef = useRef<HTMLCanvasElement>(null);
@@ -81,24 +80,27 @@ const HeroSection = () => {
   const opacity = useTransform(scrollY, [0, 300], [1, 0]);
 
   // ── Pixel Particle Assembly — hero name flies in from screen edges ──
-  // Disabled in Zen Botanical (name appears via calm ink-reveal GSAP instead)
+  // Disabled in Zen Botanical (calm ink-reveal) & Space (optical aperture lock)
   useParticleAssembly(
     assembleCanvasRef,
     nameRef,
     scrambleLine1,
     scrambleLine2,
-    !isJunglee,
+    !isJunglee && !isSpace,
   );
 
-  // Calm crossfading role cycle for Zen Botanical (replaces terminal typewriter)
+  // Calm crossfading / telemetry-roll role cycle for Zen Botanical & Space
   useEffect(() => {
-    if (!isJunglee) return;
+    if (!isJunglee && !isSpace) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const id = setInterval(() => {
-      setZenRoleIndex((prev) => (prev + 1) % roles.length);
-    }, 4200);
+    const id = setInterval(
+      () => {
+        setZenRoleIndex((prev) => (prev + 1) % roles.length);
+      },
+      isSpace ? 3600 : 4200,
+    );
     return () => clearInterval(id);
-  }, [isJunglee]);
+  }, [isJunglee, isSpace]);
 
   // ── GSAP Hero Entrance Timeline ──
   useGSAPContext(
@@ -218,6 +220,151 @@ const HeroSection = () => {
         return;
       }
 
+      // ── SPACE: Optical Aperture Wipe & Telemetry Lock ─────────────────────────
+      if (isSpace) {
+        const spaceDelay = isInitialLoad ? (isMobileOrTablet ? 0.2 : 0.45) : 0.05;
+        const tl = gsap.timeline({ delay: spaceDelay });
+
+        // ① Headline lines sweep in from opposing horizons + settle
+        const lines = heroRef.current?.querySelectorAll<HTMLElement>(
+          '.gsap-name-line',
+        );
+        if (lines && lines.length >= 2) {
+          tl.fromTo(
+            lines[0],
+            {
+              clipPath: 'inset(0 100% 0 0)',
+              webkitClipPath: 'inset(0 100% 0 0)',
+              x: -16,
+              opacity: 0.2,
+            },
+            {
+              clipPath: 'inset(0 0% 0 0)',
+              webkitClipPath: 'inset(0 0% 0 0)',
+              x: 0,
+              opacity: 1,
+              duration: 0.95,
+              ease: 'power3.out',
+              force3D: true,
+              clearProps: 'clipPath,webkitClipPath,transform,opacity',
+              onStart: () => {
+                setTimeout(scrambleLine1, 140);
+              },
+            },
+            0,
+          );
+          tl.fromTo(
+            lines[1],
+            {
+              clipPath: 'inset(0 0 0 100%)',
+              webkitClipPath: 'inset(0 0 0 100%)',
+              x: 16,
+              opacity: 0.2,
+            },
+            {
+              clipPath: 'inset(0 0 0 0%)',
+              webkitClipPath: 'inset(0 0 0 0%)',
+              x: 0,
+              opacity: 1,
+              duration: 0.95,
+              ease: 'power3.out',
+              force3D: true,
+              clearProps: 'clipPath,webkitClipPath,transform,opacity',
+              onStart: () => {
+                setTimeout(scrambleLine2, 220);
+              },
+            },
+            0.12,
+          );
+        }
+
+        // ② Role telemetry bar slides up with crisp tracking settle
+        tl.fromTo(
+          '.gsap-role',
+          { opacity: 0, y: 10 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.65,
+            ease: 'power3.out',
+            force3D: true,
+            clearProps: 'transform',
+          },
+          0.35,
+        );
+
+        // ③ Tech chips lock in left-to-right via clip-path sweep
+        tl.fromTo(
+          '.gsap-tag',
+          {
+            clipPath: 'inset(0 100% 0 0)',
+            webkitClipPath: 'inset(0 100% 0 0)',
+            y: 6,
+            opacity: 0,
+          },
+          {
+            clipPath: 'inset(0 0% 0 0)',
+            webkitClipPath: 'inset(0 0% 0 0)',
+            y: 0,
+            opacity: 1,
+            stagger: 0.055,
+            duration: 0.55,
+            ease: 'power3.out',
+            force3D: true,
+            clearProps: 'clipPath,webkitClipPath,transform,opacity',
+          },
+          0.42,
+        );
+
+        // ④ Social hardware tiles dock downward with zero bounce
+        tl.fromTo(
+          '.gsap-social',
+          { opacity: 0, scale: 1.12, y: -6 },
+          {
+            opacity: 1,
+            scale: 1,
+            y: 0,
+            stagger: 0.05,
+            duration: 0.48,
+            ease: 'power2.out',
+            force3D: true,
+            clearProps: 'transform,opacity',
+          },
+          0.55,
+        );
+
+        // ⑤ Resume CTAs & corners
+        tl.fromTo(
+          '.gsap-resume',
+          { opacity: 0, y: 12 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.6,
+            ease: 'power3.out',
+            force3D: true,
+            clearProps: 'transform',
+          },
+          0.62,
+        );
+
+        tl.fromTo(
+          '.gsap-corner, .gsap-chevron',
+          { opacity: 0, y: -5 },
+          {
+            opacity: 1,
+            y: 0,
+            stagger: 0.08,
+            duration: 0.7,
+            ease: 'power2.out',
+            clearProps: 'transform',
+          },
+          0.5,
+        );
+
+        return;
+      }
+
       // ── ALL OTHER THEMES: Original punchy timeline ────────────────────────────
       const tl = gsap.timeline({ delay: isMobileOrTablet ? 0.4 : 1.65 });
 
@@ -273,14 +420,14 @@ const HeroSection = () => {
       tl.from('.gsap-chevron', { opacity: 0, y: -10, duration: 0.6 }, '-=0.3');
     },
     heroRef,
-    [isJunglee],
+    [isJunglee, isSpace],
   );
 
   // Typewriter effect
   const { displayText, cursorVisible } = useTypewriter(roles);
 
-  // Matrix-style rain effect — disabled in Zen Botanical (replaced by water ripples & mist)
-  useMatrixRain(canvasRef, !isJunglee);
+  // Matrix-style rain effect — disabled in Zen Botanical & Space themes
+  useMatrixRain(canvasRef, !isJunglee && !isSpace);
 
   // Zen pond ripples & mist — takes over the canvas in Zen Botanical mode
   useZenInkRain(canvasRef, isJunglee);
@@ -337,6 +484,9 @@ const HeroSection = () => {
       {/* Zen Botanical hero decorations: Ensō circle + ink branches + reed horizon */}
       <ZenHeroDecor />
 
+      {/* Monochrome line-art ringed planet with scroll parallax & ring tilt */}
+      <SpaceHeroDecor />
+
       {/* Top-left code comment — positioned cleanly below navbar with zero headline overlap */}
       <div className="gsap-corner absolute top-16 lg:top-20 left-4 md:left-8 xl:left-12 z-10 hidden xl:block pointer-events-none">
         <p className="font-mono text-[11px] text-foreground/90 leading-snug font-medium">
@@ -368,6 +518,14 @@ const HeroSection = () => {
               <br />
               <span className="text-[#4B5842] font-bold">
                 // edition: 🎋 zen botanical
+              </span>
+            </>
+          )}
+          {isSpace && (
+            <>
+              <br />
+              <span className="text-[#A1A1AA] font-bold">
+                // edition: celestial atlas
               </span>
             </>
           )}
@@ -434,7 +592,9 @@ const HeroSection = () => {
             className={`gsap-name-line ${
               isJunglee
                 ? 'zen-name-line'
-                : `glitch-text ${isComic ? 'text-[#FFFFFF] drop-shadow-[3px_3px_0px_#888888]' : ''}`
+                : isSpace
+                  ? 'space-hero-title text-[#F4F4F5]'
+                  : `glitch-text ${isComic ? 'text-[#FFFFFF] drop-shadow-[3px_3px_0px_#888888]' : ''}`
             }`}
             data-text="Durga Vara"
           >
@@ -445,23 +605,27 @@ const HeroSection = () => {
             className={`gsap-name-line ${
               isJunglee
                 ? 'zen-name-line text-[#4B5842]'
-                : `glitch-text ${
-                    isComic
-                      ? 'text-[#D9B45B] drop-shadow-[3px_3px_0px_#B58B32]'
-                      : ''
-                  }`
+                : isSpace
+                  ? 'space-hero-title'
+                  : `glitch-text ${
+                      isComic
+                        ? 'text-[#D9B45B] drop-shadow-[3px_3px_0px_#B58B32]'
+                        : ''
+                    }`
             }`}
             data-text="Prasad."
           >
             <span
               className={
-                isComic
-                  ? 'text-[#D9B45B]'
-                  : isHalloween
-                    ? 'text-[#FF7518]'
-                    : isJunglee
-                      ? 'text-[#4B5842]'
-                      : 'text-foreground/20'
+                isSpace
+                  ? 'space-hollow-name'
+                  : isComic
+                    ? 'text-[#D9B45B]'
+                    : isHalloween
+                      ? 'text-[#FF7518]'
+                      : isJunglee
+                        ? 'text-[#4B5842]'
+                        : 'text-foreground/20'
               }
             >
               Prasad.
@@ -475,12 +639,40 @@ const HeroSection = () => {
           MERN Stack Developer, and AI Engineer in India.
         </h2>
 
-        {/* Role subtitle — calm breathing crossfade in Zen, typewriter elsewhere */}
+        {/* Role subtitle — breathing crossfade (Zen), slot-roll telemetry (Space), typewriter elsewhere */}
         <div
           className="gsap-role mt-6 h-8 flex items-center justify-center"
           aria-hidden="true"
         >
-          {isJunglee ? (
+          {isSpace ? (
+            <div className="inline-flex items-center gap-3 px-4 py-1.5 border border-white/15 bg-[#08080A]/90 backdrop-blur-[2px]">
+              <span className="font-mono text-[10px] tabular-nums tracking-[0.26em] text-[#A1A1AA]">
+                {String(zenRoleIndex + 1).padStart(2, '0')}
+              </span>
+              <span className="h-px w-4 bg-white/35 select-none" />
+              <div className="min-w-[190px] sm:min-w-[220px] h-5 overflow-hidden flex items-center justify-center relative">
+                <AnimatePresence mode="wait">
+                  <motion.span
+                    key={roles[zenRoleIndex]}
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -12 }}
+                    transition={{
+                      duration: 0.42,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className="font-mono text-[11px] sm:text-xs tracking-[0.22em] uppercase font-medium text-[#F4F4F5] whitespace-nowrap"
+                  >
+                    {roles[zenRoleIndex]}
+                  </motion.span>
+                </AnimatePresence>
+              </div>
+              <span className="h-px w-4 bg-white/35 select-none" />
+              <span className="font-mono text-[10px] tabular-nums tracking-[0.2em] text-[#A1A1AA]/70">
+                0{roles.length}
+              </span>
+            </div>
+          ) : isJunglee ? (
             <div className="flex items-center justify-center gap-3">
               <span className="h-px w-6 bg-[#8A9A86]/70 select-none" />
               <div className="min-w-[200px] sm:min-w-[230px] flex justify-center">
@@ -560,14 +752,16 @@ const HeroSection = () => {
           ].map((tech) => (
             <span
               key={tech}
-              className={`gsap-tag inline-block px-3 py-1.5 font-mono text-xs border-2 tracking-wider transition-all cursor-default rounded-none select-none ${
-                isComic
-                  ? 'duration-200 border-[#FFFFFF] bg-[#D9D9D9] text-[#171717] font-bold shadow-[3px_3px_0px_#888888] hover:bg-[#D9B45B] hover:border-[#171717] hover:shadow-[4px_4px_0px_#B58B32] hover:-translate-y-0.5'
-                  : isHalloween
-                    ? 'duration-200 border-black/60 bg-white/80 text-foreground/90 font-bold hover:bg-black hover:text-[#FF7518] hover:border-[#FF7518]'
-                    : isJunglee
-                      ? 'duration-300 border-[#2D3A29]/45 bg-[#FBFBF8]/90 text-[#1A1A1A]/90 font-semibold shadow-[2px_2px_0px_#8A9A86] hover:bg-[#4B5842]/12 hover:text-[#2D3A29] hover:border-[#4B5842]'
-                      : 'duration-200 border-foreground/40 text-foreground/80 font-bold hover:bg-foreground hover:text-background'
+              className={`gsap-tag inline-block px-3 py-1.5 font-mono text-xs border tracking-wider transition-all cursor-default rounded-none select-none ${
+                isSpace
+                  ? 'space-hero-tag-3d border-white/25 bg-[#111114] text-[#D4D4D8] font-medium hover:border-white hover:text-white'
+                  : isComic
+                    ? 'border-2 duration-200 border-[#FFFFFF] bg-[#D9D9D9] text-[#171717] font-bold shadow-[3px_3px_0px_#888888] hover:bg-[#D9B45B] hover:border-[#171717] hover:shadow-[4px_4px_0px_#B58B32] hover:-translate-y-0.5'
+                    : isHalloween
+                      ? 'border-2 duration-200 border-black/60 bg-white/80 text-foreground/90 font-bold hover:bg-black hover:text-[#FF7518] hover:border-[#FF7518]'
+                      : isJunglee
+                        ? 'border-2 duration-300 border-[#2D3A29]/45 bg-[#FBFBF8]/90 text-[#1A1A1A]/90 font-semibold shadow-[2px_2px_0px_#8A9A86] hover:bg-[#4B5842]/12 hover:text-[#2D3A29] hover:border-[#4B5842]'
+                        : 'border-2 duration-200 border-foreground/40 text-foreground/80 font-bold hover:bg-foreground hover:text-background'
               }`}
               onMouseEnter={playHover}
             >
@@ -591,14 +785,16 @@ const HeroSection = () => {
                     rel="noopener noreferrer"
                     aria-label={link.label}
                     onClick={playClick}
-                    className={`group relative inline-flex items-center justify-center p-3 border-2 transition-all rounded-none ${
-                      isComic
-                        ? 'duration-200 border-[#171717] bg-[#FFFFFF] text-[#171717] shadow-[4px_4px_0px_#B58B32] hover:bg-[#D9B45B] hover:shadow-[5px_5px_0px_#FFFFFF] hover:-translate-y-0.5'
-                        : isHalloween
-                          ? 'duration-200 border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:border-[#FF7518] hover:bg-black hover:text-[#FF7518] hover:shadow-[4px_4px_0px_0px_#FF7518]'
-                          : isJunglee
-                            ? 'duration-300 border-[#2D3A29] bg-[#FBFBF8] text-[#1A1A1A] shadow-[4px_4px_0px_0px_#8A9A86] hover:border-[#2D3A29] hover:bg-[#2D3A29] hover:text-[#F5F4EF] hover:shadow-[4px_4px_0px_0px_#C2B8A3]'
-                            : 'duration-200 border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] hover:bg-black hover:text-white'
+                    className={`group relative inline-flex items-center justify-center p-3 border transition-all rounded-none ${
+                      isSpace
+                        ? 'space-hero-social-3d border-white/25 bg-[#111114] text-[#F4F4F5] hover:bg-[#F4F4F5] hover:text-[#08080A] hover:border-[#F4F4F5]'
+                        : isComic
+                          ? 'border-2 duration-200 border-[#171717] bg-[#FFFFFF] text-[#171717] shadow-[4px_4px_0px_#B58B32] hover:bg-[#D9B45B] hover:shadow-[5px_5px_0px_#FFFFFF] hover:-translate-y-0.5'
+                          : isHalloween
+                            ? 'border-2 duration-200 border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:border-[#FF7518] hover:bg-black hover:text-[#FF7518] hover:shadow-[4px_4px_0px_0px_#FF7518]'
+                            : isJunglee
+                              ? 'border-2 duration-300 border-[#2D3A29] bg-[#FBFBF8] text-[#1A1A1A] shadow-[4px_4px_0px_0px_#8A9A86] hover:border-[#2D3A29] hover:bg-[#2D3A29] hover:text-[#F5F4EF] hover:shadow-[4px_4px_0px_0px_#C2B8A3]'
+                              : 'border-2 duration-200 border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] hover:bg-black hover:text-white'
                     }`}
                   >
                     <Icon className="w-5 h-5" />
@@ -610,7 +806,11 @@ const HeroSection = () => {
         </div>
 
         {/* Resume buttons — View (opens modal) + Download */}
-        <div className="gsap-resume mt-10 flex flex-wrap items-center justify-center gap-3">
+        <div
+          className={`gsap-resume mt-10 flex flex-wrap items-center justify-center ${
+            isSpace ? 'gap-5' : 'gap-3'
+          }`}
+        >
           {/* Primary: View Resume */}
           <Magnetic strength={isJunglee ? 0.06 : 0.1}>
             <button
@@ -619,14 +819,16 @@ const HeroSection = () => {
                 setIsResumeOpen(true);
               }}
               aria-label="View resume PDF preview"
-              className={`group relative inline-flex items-center gap-2 px-8 py-4 border-2 text-sm font-black tracking-[0.2em] uppercase transition-all rounded-none ${
-                isComic
-                  ? 'duration-200 border-[#FFFFFF] bg-[#D9B45B] text-[#171717] shadow-[5px_5px_0px_0px_#B58B32] hover:bg-[#B58B32] hover:shadow-[6px_6px_0px_0px_#FFFFFF] hover:-translate-y-0.5'
-                  : isHalloween
-                    ? 'duration-200 border-black bg-black text-white shadow-[8px_8px_0px_0px_rgba(0,0,0,0.2)] hover:bg-white hover:text-black hover:shadow-[8px_8px_0px_0px_#FF7518]'
-                    : isJunglee
-                      ? 'duration-300 border-[#1A1A1A] bg-[#2D3A29] text-[#F5F4EF] shadow-[6px_6px_0px_0px_#8A9A86] hover:bg-[#4B5842] hover:border-[#2D3A29] hover:shadow-[6px_6px_0px_0px_#C2B8A3]'
-                      : 'duration-200 border-black bg-black text-white shadow-[8px_8px_0px_0px_rgba(0,0,0,0.2)] hover:bg-white hover:text-black hover:shadow-none'
+              className={`group relative inline-flex items-center gap-2 px-8 py-4 border text-sm font-black tracking-[0.2em] uppercase transition-all rounded-none ${
+                isSpace
+                  ? 'space-hero-cta-3d border-[#F4F4F5] bg-[#F4F4F5] text-[#08080A] hover:bg-[#08080A] hover:text-[#F4F4F5]'
+                  : isComic
+                    ? 'border-2 duration-200 border-[#FFFFFF] bg-[#D9B45B] text-[#171717] shadow-[5px_5px_0px_0px_#B58B32] hover:bg-[#B58B32] hover:shadow-[6px_6px_0px_0px_#FFFFFF] hover:-translate-y-0.5'
+                    : isHalloween
+                      ? 'border-2 duration-200 border-black bg-black text-white shadow-[8px_8px_0px_0px_rgba(0,0,0,0.2)] hover:bg-white hover:text-black hover:shadow-[8px_8px_0px_0px_#FF7518]'
+                      : isJunglee
+                        ? 'border-2 duration-300 border-[#1A1A1A] bg-[#2D3A29] text-[#F5F4EF] shadow-[6px_6px_0px_0px_#8A9A86] hover:bg-[#4B5842] hover:border-[#2D3A29] hover:shadow-[6px_6px_0px_0px_#C2B8A3]'
+                        : 'border-2 duration-200 border-black bg-black text-white shadow-[8px_8px_0px_0px_rgba(0,0,0,0.2)] hover:bg-white hover:text-black hover:shadow-none'
               }`}
             >
               <Eye className="w-4 h-4" />
@@ -641,14 +843,16 @@ const HeroSection = () => {
               download="Durga_Vara_Prasad_Pappuri_Resume.pdf"
               onClick={playClick}
               aria-label="Download resume as PDF"
-              className={`group relative inline-flex items-center gap-2 px-6 py-4 border-2 text-sm font-black tracking-[0.2em] uppercase transition-all rounded-none ${
-                isComic
-                  ? 'duration-200 border-[#D9D9D9] bg-[#171717] text-[#FFFFFF] shadow-[5px_5px_0px_0px_#888888] hover:border-[#D9B45B] hover:text-[#D9B45B] hover:shadow-[6px_6px_0px_0px_#B58B32] hover:-translate-y-0.5'
-                  : isHalloween
-                    ? 'duration-200 border-black bg-white text-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] hover:bg-black hover:text-[#FF7518] hover:border-[#FF7518] hover:shadow-[8px_8px_0px_0px_#FF7518]'
-                    : isJunglee
-                      ? 'duration-300 border-[#2D3A29] bg-[#FBFBF8] text-[#1A1A1A] shadow-[6px_6px_0px_0px_#8A9A86] hover:bg-[#4B5842]/12 hover:text-[#2D3A29] hover:border-[#4B5842] hover:shadow-[6px_6px_0px_0px_#4B5842]'
-                      : 'duration-200 border-black bg-white text-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] hover:bg-black hover:text-white hover:shadow-[8px_8px_0px_0px_rgba(0,0,0,0.2)]'
+              className={`group relative inline-flex items-center gap-2 px-6 py-4 border text-sm font-black tracking-[0.2em] uppercase transition-all rounded-none ${
+                isSpace
+                  ? 'space-hero-cta-ghost-3d border-white/30 bg-[#111114] text-[#F4F4F5] hover:border-white hover:bg-[#19191f]'
+                  : isComic
+                    ? 'border-2 duration-200 border-[#D9D9D9] bg-[#171717] text-[#FFFFFF] shadow-[5px_5px_0px_0px_#888888] hover:border-[#D9B45B] hover:text-[#D9B45B] hover:shadow-[6px_6px_0px_0px_#B58B32] hover:-translate-y-0.5'
+                    : isHalloween
+                      ? 'border-2 duration-200 border-black bg-white text-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] hover:bg-black hover:text-[#FF7518] hover:border-[#FF7518] hover:shadow-[8px_8px_0px_0px_#FF7518]'
+                      : isJunglee
+                        ? 'border-2 duration-300 border-[#2D3A29] bg-[#FBFBF8] text-[#1A1A1A] shadow-[6px_6px_0px_0px_#8A9A86] hover:bg-[#4B5842]/12 hover:text-[#2D3A29] hover:border-[#4B5842] hover:shadow-[6px_6px_0px_0px_#4B5842]'
+                        : 'border-2 duration-200 border-black bg-white text-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] hover:bg-black hover:text-white hover:shadow-[8px_8px_0px_0px_rgba(0,0,0,0.2)]'
               }`}
             >
               <Download className="w-4 h-4" />
@@ -699,13 +903,15 @@ const HeroSection = () => {
       >
         <ChevronDown
           className={`w-5 h-5 ${
-            isComic
-              ? 'text-[#D9B45B]'
-              : isHalloween
-                ? 'text-[#FF7518] animate-bounce'
-                : isJunglee
-                  ? 'text-[#4B5842] zen-chevron-breathe'
-                  : 'text-foreground/60 animate-bounce'
+            isSpace
+              ? 'text-white/65 animate-bounce'
+              : isComic
+                ? 'text-[#D9B45B]'
+                : isHalloween
+                  ? 'text-[#FF7518] animate-bounce'
+                  : isJunglee
+                    ? 'text-[#4B5842] zen-chevron-breathe'
+                    : 'text-foreground/60 animate-bounce'
           }`}
         />
       </div>
