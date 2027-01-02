@@ -1,6 +1,6 @@
 import React, { ReactNode } from 'react';
+import { ThemeProvider } from '@/context/ThemeProvider';
 import {
-  ThemeProvider,
   useTheme,
   useHalloween as useThemeHalloween,
   useComic,
