@@ -39,7 +39,8 @@ const education: EducationItem[] = [
 ];
 
 const EducationSection = () => {
-  const { isComic, isHalloween, isJunglee, prefersReducedMotion } = useTheme();
+  const { isComic, isHalloween, isJunglee, isSpace, prefersReducedMotion } =
+    useTheme();
   const listRef = useRef<HTMLDivElement>(null);
   const revealedRef = useRef<Set<number>>(new Set());
 
@@ -65,7 +66,7 @@ const EducationSection = () => {
           return;
         }
 
-        const ease = isJunglee ? 'power2.out' : 'power3.out';
+        const ease = isJunglee || isSpace ? 'power2.out' : 'power3.out';
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: item,
@@ -83,7 +84,7 @@ const EducationSection = () => {
             { scaleY: 0, transformOrigin: 'top center' },
             {
               scaleY: 1,
-              duration: isJunglee ? 0.95 : 0.72,
+              duration: isJunglee || isSpace ? 0.95 : 0.72,
               ease,
               force3D: true,
             },
@@ -126,7 +127,7 @@ const EducationSection = () => {
       });
     },
     listRef,
-    [isJunglee, isComic, isHalloween, prefersReducedMotion],
+    [isJunglee, isComic, isHalloween, isSpace, prefersReducedMotion],
   );
 
   return (
@@ -142,26 +143,30 @@ const EducationSection = () => {
             <article key={item.degree} className="edu-item">
               <div
                 className={`group relative motion-reduce:transition-none motion-reduce:transform-none ${
-                  isComic
-                    ? `${isMca ? 'comic-panel-white' : 'comic-panel-concrete'} p-6`
-                    : isHalloween
-                      ? 'pl-6 pr-4 py-4 border-l-2 border-[#FF7518]/25 transition-[transform,background-color,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:hover:translate-x-1.5 hover:bg-[#FF7518]/[0.045] hover:border-[#FF7518]/60 active:bg-[#FF7518]/[0.06]'
-                      : isJunglee
-                        ? 'pl-6 pr-4 py-4 border-l-2 border-[#4B5842]/25 transition-[transform,background-color,border-color] duration-500 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] md:hover:translate-x-1 hover:bg-[#4B5842]/[0.045] hover:border-[#4B5842]/55 active:bg-[#4B5842]/[0.06]'
-                        : 'pl-6 pr-4 py-4 border-l-2 border-black/10 transition-[transform,background-color,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:hover:translate-x-1.5 hover:bg-black/[0.025] hover:border-black/40 active:bg-black/[0.04]'
+                  isSpace
+                    ? 'space-shape-edu-tab pl-6 pr-5 py-5 border-l border-white/25 transition-[transform,background-color,border-color] duration-500 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] md:hover:translate-x-1 hover:bg-white/[0.04] hover:border-white/55 active:bg-white/[0.06]'
+                    : isComic
+                      ? `${isMca ? 'comic-panel-white' : 'comic-panel-concrete'} p-6`
+                      : isHalloween
+                        ? 'pl-6 pr-4 py-4 border-l-2 border-[#FF7518]/25 transition-[transform,background-color,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:hover:translate-x-1.5 hover:bg-[#FF7518]/[0.045] hover:border-[#FF7518]/60 active:bg-[#FF7518]/[0.06]'
+                        : isJunglee
+                          ? 'pl-6 pr-4 py-4 border-l-2 border-[#4B5842]/25 transition-[transform,background-color,border-color] duration-500 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] md:hover:translate-x-1 hover:bg-[#4B5842]/[0.045] hover:border-[#4B5842]/55 active:bg-[#4B5842]/[0.06]'
+                          : 'pl-6 pr-4 py-4 border-l-2 border-black/10 transition-[transform,background-color,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:hover:translate-x-1.5 hover:bg-black/[0.025] hover:border-black/40 active:bg-black/[0.04]'
                 }`}
               >
                 {/* Animated scroll-drawn left accent rail */}
                 <span
                   aria-hidden="true"
                   className={`edu-rail pointer-events-none absolute top-0 bottom-0 origin-top will-change-transform transition-[transform,opacity] motion-reduce:transition-none ${
-                    isComic
-                      ? `left-0 w-1 ${isMca ? 'bg-[#D9B45B]' : 'bg-[#171717]'}`
-                      : isHalloween
-                        ? '-left-[2px] w-[2px] bg-[#FF7518] duration-300 opacity-75 group-hover:opacity-100 group-hover:scale-x-[1.75]'
-                        : isJunglee
-                          ? '-left-[2px] w-[2px] bg-[#4B5842] duration-500 opacity-70 group-hover:opacity-100 group-hover:scale-x-[1.6]'
-                          : '-left-[2px] w-[2px] bg-black duration-300 opacity-50 group-hover:opacity-100 group-hover:scale-x-[1.75]'
+                    isSpace
+                      ? '-left-[1px] w-[1px] bg-[#F4F4F5] duration-500 opacity-65 group-hover:opacity-100 group-hover:scale-x-[2]'
+                      : isComic
+                        ? `left-0 w-1 ${isMca ? 'bg-[#D9B45B]' : 'bg-[#171717]'}`
+                        : isHalloween
+                          ? '-left-[2px] w-[2px] bg-[#FF7518] duration-300 opacity-75 group-hover:opacity-100 group-hover:scale-x-[1.75]'
+                          : isJunglee
+                            ? '-left-[2px] w-[2px] bg-[#4B5842] duration-500 opacity-70 group-hover:opacity-100 group-hover:scale-x-[1.6]'
+                            : '-left-[2px] w-[2px] bg-black duration-300 opacity-50 group-hover:opacity-100 group-hover:scale-x-[1.75]'
                   }`}
                 />
 
@@ -191,13 +196,15 @@ const EducationSection = () => {
 
                   <h3
                     className={`text-base md:text-lg font-bold transition-colors duration-300 ${
-                      isComic
-                        ? 'text-[#171717]'
-                        : isHalloween
-                          ? 'text-foreground group-hover:text-[#FF7518]'
-                          : isJunglee
-                            ? 'text-foreground group-hover:text-[#2D3A29]'
-                            : 'text-foreground'
+                      isSpace
+                        ? 'text-[#F4F4F5] group-hover:text-white'
+                        : isComic
+                          ? 'text-[#171717]'
+                          : isHalloween
+                            ? 'text-foreground group-hover:text-[#FF7518]'
+                            : isJunglee
+                              ? 'text-foreground group-hover:text-[#2D3A29]'
+                              : 'text-foreground'
                     }`}
                   >
                     {item.degree}
@@ -205,31 +212,39 @@ const EducationSection = () => {
                   <div className="flex flex-col md:flex-row md:items-center gap-1 md:gap-4 mt-2">
                     <span
                       className={`text-sm font-medium ${
-                        isComic ? 'text-[#171717]' : 'text-foreground/90'
+                        isSpace
+                          ? 'text-[#D4D4D8]'
+                          : isComic
+                            ? 'text-[#171717]'
+                            : 'text-foreground/90'
                       }`}
                     >
                       {item.school}
                     </span>
                     <span
                       className={`hidden md:inline ${
-                        isComic
-                          ? 'text-[#888888]'
-                          : isJunglee
-                            ? 'text-[#4B5842]'
-                            : 'text-foreground/20'
+                        isSpace
+                          ? 'text-white/25'
+                          : isComic
+                            ? 'text-[#888888]'
+                            : isJunglee
+                              ? 'text-[#4B5842]'
+                              : 'text-foreground/20'
                       }`}
                     >
                       •
                     </span>
                     <span
                       className={`font-mono text-xs transition-colors duration-300 ${
-                        isComic
-                          ? 'font-bold text-[#B58B32]'
-                          : isHalloween
-                            ? 'font-bold text-[#FF7518]'
-                            : isJunglee
-                              ? 'font-bold text-[#4B5842]'
-                              : 'text-foreground/60 group-hover:text-foreground'
+                        isSpace
+                          ? 'text-[#A1A1AA] group-hover:text-white'
+                          : isComic
+                            ? 'font-bold text-[#B58B32]'
+                            : isHalloween
+                              ? 'font-bold text-[#FF7518]'
+                              : isJunglee
+                                ? 'font-bold text-[#4B5842]'
+                                : 'text-foreground/60 group-hover:text-foreground'
                       }`}
                     >
                       {item.year}
@@ -240,19 +255,25 @@ const EducationSection = () => {
                 {item.description && (
                   <ul
                     className={`mt-4 space-y-2 list-disc list-outside pl-4 text-sm ${
-                      isComic
-                        ? 'text-[#171717]/85'
-                        : isHalloween
-                          ? 'text-foreground/85 marker:text-[#FF7518]'
-                          : isJunglee
-                            ? 'text-foreground/85 marker:text-[#4B5842]'
-                            : 'text-foreground/80'
+                      isSpace
+                        ? 'text-[#D4D4D8] marker:text-white/55'
+                        : isComic
+                          ? 'text-[#171717]/85'
+                          : isHalloween
+                            ? 'text-foreground/85 marker:text-[#FF7518]'
+                            : isJunglee
+                              ? 'text-foreground/85 marker:text-[#4B5842]'
+                              : 'text-foreground/80'
                     }`}
                   >
                     {item.description.map((point, i) => (
                       <li
                         key={i}
-                        className="edu-bullet leading-relaxed transition-colors duration-300 group-hover:text-foreground"
+                        className={`edu-bullet leading-relaxed transition-colors duration-300 ${
+                          isSpace
+                            ? 'group-hover:text-[#F4F4F5]'
+                            : 'group-hover:text-foreground'
+                        }`}
                       >
                         {point}
                       </li>
