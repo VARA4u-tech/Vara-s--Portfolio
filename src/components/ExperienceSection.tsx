@@ -40,7 +40,8 @@ const experiences = [
 ];
 
 const ExperienceSection = () => {
-  const { isComic, isHalloween, isJunglee, prefersReducedMotion } = useTheme();
+  const { isComic, isHalloween, isJunglee, isSpace, prefersReducedMotion } =
+    useTheme();
   const listRef = useRef<HTMLDivElement>(null);
   const revealedRef = useRef<Set<number>>(new Set());
 
@@ -165,16 +166,18 @@ const ExperienceSection = () => {
       });
     },
     listRef,
-    [isJunglee, isComic, isHalloween, prefersReducedMotion],
+    [isJunglee, isComic, isHalloween, isSpace, prefersReducedMotion],
   );
 
-  const railFillColor = isComic
-    ? 'bg-[#D9B45B]'
-    : isHalloween
-      ? 'bg-[#FF7518]'
-      : isJunglee
-        ? 'bg-[#4B5842]'
-        : 'bg-black';
+  const railFillColor = isSpace
+    ? 'bg-[#F4F4F5]'
+    : isComic
+      ? 'bg-[#D9B45B]'
+      : isHalloween
+        ? 'bg-[#FF7518]'
+        : isJunglee
+          ? 'bg-[#4B5842]'
+          : 'bg-black';
 
   return (
     <SectionBlock id="experience" title="Experience">
@@ -186,13 +189,15 @@ const ExperienceSection = () => {
             <article
               key={exp.role}
               className={`exp-item group relative pl-8 md:pl-0 border-l md:border-l-0 md:grid md:grid-cols-[1fr_2fr] md:gap-8 pb-12 last:pb-0 ${
-                isComic
-                  ? 'border-[#888888]/50'
-                  : isHalloween
-                    ? 'border-[#FF7518]/25'
-                    : isJunglee
-                      ? 'border-[#4B5842]/25'
-                      : 'border-black/15'
+                isSpace
+                  ? 'border-white/15'
+                  : isComic
+                    ? 'border-[#888888]/50'
+                    : isHalloween
+                      ? 'border-[#FF7518]/25'
+                      : isJunglee
+                        ? 'border-[#4B5842]/25'
+                        : 'border-black/15'
               }`}
             >
               {/* Mobile scroll-scrubbed progress rail */}
@@ -213,38 +218,44 @@ const ExperienceSection = () => {
               >
                 <div
                   className={`w-full h-full rounded-none transition-[transform,background-color,box-shadow] motion-reduce:transition-none motion-reduce:transform-none ${
-                    isComic
-                      ? `border-2 border-[#171717] rotate-45 duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-125 ${
-                          isLatest
-                            ? 'bg-[#D9B45B]'
-                            : 'bg-[#FFFFFF] group-hover:bg-[#D9B45B]'
+                    isSpace
+                      ? `border border-white duration-300 rounded-full ${
+                          isLatest ? 'bg-[#F4F4F5]' : 'bg-[#08080A] group-hover:bg-[#F4F4F5]'
                         }`
-                      : isHalloween
-                        ? `border border-black duration-300 ${
+                      : isComic
+                        ? `border-2 border-[#171717] rotate-45 duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-125 ${
                             isLatest
-                              ? 'bg-[#FF7518]'
-                              : 'bg-black group-hover:bg-[#FF7518]'
+                              ? 'bg-[#D9B45B]'
+                              : 'bg-[#FFFFFF] group-hover:bg-[#D9B45B]'
                           }`
-                        : isJunglee
-                          ? `border border-black duration-500 ${
+                        : isHalloween
+                          ? `border border-black duration-300 ${
                               isLatest
-                                ? 'bg-[#4B5842] shadow-[0_0_8px_rgba(75,88,66,0.55)]'
-                                : 'bg-black group-hover:bg-[#4B5842]'
+                                ? 'bg-[#FF7518]'
+                                : 'bg-black group-hover:bg-[#FF7518]'
                             }`
-                          : 'bg-black duration-300 group-hover:scale-125'
+                          : isJunglee
+                            ? `border border-black duration-500 ${
+                                isLatest
+                                  ? 'bg-[#4B5842] shadow-[0_0_8px_rgba(75,88,66,0.55)]'
+                                  : 'bg-black group-hover:bg-[#4B5842]'
+                              }`
+                            : 'bg-black duration-300 group-hover:scale-125'
                   }`}
                 />
               </div>
 
               <div
                 className={`md:text-right md:pr-8 md:border-r relative ${
-                  isComic
-                    ? 'md:border-[#888888]/50'
-                    : isHalloween
-                      ? 'md:border-[#FF7518]/25'
-                      : isJunglee
-                        ? 'md:border-[#4B5842]/25'
-                        : 'md:border-black/15'
+                  isSpace
+                    ? 'md:border-white/15'
+                    : isComic
+                      ? 'md:border-[#888888]/50'
+                      : isHalloween
+                        ? 'md:border-[#FF7518]/25'
+                        : isJunglee
+                          ? 'md:border-[#4B5842]/25'
+                          : 'md:border-black/15'
                 }`}
               >
                 {/* Desktop scroll-scrubbed progress rail */}
@@ -265,25 +276,31 @@ const ExperienceSection = () => {
                 >
                   <div
                     className={`w-full h-full rounded-none transition-[transform,background-color,box-shadow] motion-reduce:transition-none motion-reduce:transform-none ${
-                      isComic
-                        ? `border-2 border-[#171717] rotate-45 duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-125 ${
+                      isSpace
+                        ? `rounded-full border border-white duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-125 ${
                             isLatest
-                              ? 'bg-[#D9B45B] group-hover:shadow-[0_0_0_4px_rgba(217,180,91,0.28)]'
-                              : 'bg-[#FFFFFF] group-hover:bg-[#D9B45B]'
+                              ? 'bg-[#F4F4F5]'
+                              : 'bg-[#08080A] group-hover:bg-[#F4F4F5]'
                           }`
-                        : isHalloween
-                          ? `border border-black duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-125 ${
+                        : isComic
+                          ? `border-2 border-[#171717] rotate-45 duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-125 ${
                               isLatest
-                                ? 'bg-[#FF7518] group-hover:shadow-[0_0_10px_rgba(255,117,24,0.65)]'
-                                : 'bg-black group-hover:bg-[#FF7518]'
+                                ? 'bg-[#D9B45B] group-hover:shadow-[0_0_0_4px_rgba(217,180,91,0.28)]'
+                                : 'bg-[#FFFFFF] group-hover:bg-[#D9B45B]'
                             }`
-                          : isJunglee
-                            ? `border border-black duration-500 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] group-hover:scale-125 ${
+                          : isHalloween
+                            ? `border border-black duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-125 ${
                                 isLatest
-                                  ? 'bg-[#4B5842] shadow-[0_0_8px_rgba(75,88,66,0.55)] group-hover:shadow-[0_0_0_4px_rgba(138,154,134,0.35)]'
-                                  : 'bg-black group-hover:bg-[#4B5842]'
+                                  ? 'bg-[#FF7518] group-hover:shadow-[0_0_10px_rgba(255,117,24,0.65)]'
+                                  : 'bg-black group-hover:bg-[#FF7518]'
                               }`
-                            : 'bg-black duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.35] group-hover:shadow-[0_0_0_4px_rgba(0,0,0,0.12)]'
+                            : isJunglee
+                              ? `border border-black duration-500 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] group-hover:scale-125 ${
+                                  isLatest
+                                    ? 'bg-[#4B5842] shadow-[0_0_8px_rgba(75,88,66,0.55)] group-hover:shadow-[0_0_0_4px_rgba(138,154,134,0.35)]'
+                                    : 'bg-black group-hover:bg-[#4B5842]'
+                                }`
+                              : 'bg-black duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.35] group-hover:shadow-[0_0_0_4px_rgba(0,0,0,0.12)]'
                     }`}
                   />
                 </div>
@@ -307,13 +324,15 @@ const ExperienceSection = () => {
                     )}
                     <time
                       className={`block font-mono text-xs tracking-widest uppercase transition-colors duration-300 ${
-                        isComic
-                          ? 'text-[#D9D9D9] group-hover:text-[#D9B45B]'
-                          : isHalloween
-                            ? 'text-[#FF7518] font-bold'
-                            : isJunglee
-                              ? 'text-[#4B5842] font-bold'
-                              : 'text-foreground/60 group-hover:text-foreground'
+                        isSpace
+                          ? 'text-[#A1A1AA] group-hover:text-white'
+                          : isComic
+                            ? 'text-[#D9D9D9] group-hover:text-[#D9B45B]'
+                            : isHalloween
+                              ? 'text-[#FF7518] font-bold'
+                              : isJunglee
+                                ? 'text-[#4B5842] font-bold'
+                                : 'text-foreground/60 group-hover:text-foreground'
                       }`}
                     >
                       {exp.period}
@@ -339,13 +358,15 @@ const ExperienceSection = () => {
               <div className="exp-body mt-2 md:mt-0">
                 <div
                   className={`motion-reduce:transition-none motion-reduce:transform-none ${
-                    isComic
-                      ? 'comic-panel-white p-5 md:p-6'
-                      : isJunglee
-                        ? 'bg-white border-2 border-black p-5 md:p-6 shadow-[4px_4px_0px_#4B5842] transition-[transform,box-shadow,border-color] duration-500 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] hover:-translate-y-0.5 md:hover:translate-x-1 hover:border-[#4B5842] hover:shadow-[6px_6px_0px_#8A9A86] active:translate-y-0'
-                        : isHalloween
-                          ? '-mx-3 px-3 py-3 -my-3 md:-mx-4 md:px-4 md:py-4 md:-my-4 border border-transparent transition-[transform,background-color,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:group-hover:translate-x-1.5 group-hover:bg-[#FF7518]/[0.045] group-hover:border-[#FF7518]/30'
-                          : '-mx-3 px-3 py-3 -my-3 md:-mx-4 md:px-4 md:py-4 md:-my-4 border border-transparent transition-[transform,background-color,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:group-hover:translate-x-1.5 group-hover:bg-black/[0.025] group-hover:border-black/15'
+                    isSpace
+                      ? 'space-shape-orbital bg-[#111114] border border-white/15 p-5 md:p-6 transition-[transform,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 md:hover:translate-x-1 hover:border-white'
+                      : isComic
+                        ? 'comic-panel-white p-5 md:p-6'
+                        : isJunglee
+                          ? 'bg-white border-2 border-black p-5 md:p-6 shadow-[4px_4px_0px_#4B5842] transition-[transform,box-shadow,border-color] duration-500 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] hover:-translate-y-0.5 md:hover:translate-x-1 hover:border-[#4B5842] hover:shadow-[6px_6px_0px_#8A9A86] active:translate-y-0'
+                          : isHalloween
+                            ? '-mx-3 px-3 py-3 -my-3 md:-mx-4 md:px-4 md:py-4 md:-my-4 border border-transparent transition-[transform,background-color,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:group-hover:translate-x-1.5 group-hover:bg-[#FF7518]/[0.045] group-hover:border-[#FF7518]/30'
+                            : '-mx-3 px-3 py-3 -my-3 md:-mx-4 md:px-4 md:py-4 md:-my-4 border border-transparent transition-[transform,background-color,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:group-hover:translate-x-1.5 group-hover:bg-black/[0.025] group-hover:border-black/15'
                   }`}
                 >
                   <h4
