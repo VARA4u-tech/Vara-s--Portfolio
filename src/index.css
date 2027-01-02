@@ -972,3 +972,92 @@
     }
   }
 }
+
+/* ==========================================================================
+   SPACE THEME — Strictly Monochrome Black & White Star-Atlas Tokens
+   (Private illustrations, starfield, scroll motion & footer live in src/components/space/)
+   ========================================================================== */
+html[data-theme='space'] {
+  --background: 240 11% 3%; /* #08080A Velvet Void */
+  --foreground: 240 5% 96%; /* #F4F4F5 Soft Chalk White */
+  --card: 240 12% 7%; /* #111114 Carbon Surface */
+  --card-foreground: 240 5% 96%;
+  --popover: 240 12% 7%;
+  --popover-foreground: 240 5% 96%;
+  --primary: 240 5% 96%;
+  --primary-foreground: 240 11% 3%;
+  --secondary: 240 4% 16%;
+  --secondary-foreground: 240 5% 96%;
+  --muted: 240 5% 65%; /* #A1A1AA Muted Silver */
+  --muted-foreground: 240 5% 65%;
+  --border: 240 4% 16%;
+  --input: 240 4% 16%;
+  --ring: 0 0% 100%;
+}
+
+html[data-theme='space'],
+html[data-theme='space'] body,
+html[data-theme='space'] .bg-background {
+  background-color: #08080a !important;
+  background-image: none !important;
+  color: #f4f4f5 !important;
+}
+
+html[data-theme='space'] .body-text {
+  color: #d4d4d8 !important;
+}
+
+html[data-theme='space'] .matrix-rain-canvas {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+html[data-theme='space'] .pixel-grid-canvas {
+  opacity: 0.06 !important;
+}
+
+html[data-theme='space'] .pixel-cursor-canvas {
+  mix-blend-mode: normal !important;
+  opacity: 0.78;
+}
+
+html[data-theme='space'] nav {
+  background-color: rgba(8, 8, 10, 0.84) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: none !important;
+}
+
+html[data-theme='space'] .nav-link {
+  color: rgba(244, 244, 245, 0.84) !important;
+}
+
+html[data-theme='space'] .nav-link:hover {
+  color: #ffffff !important;
+}
+
+html[data-theme='space'] .section-title,
+html[data-theme='space'] .heading-brutal {
+  color: #f4f4f5 !important;
+}
+
+html[data-theme='space'] .glitch-text:hover::before {
+  text-shadow: -2px 0 rgba(255, 255, 255, 0.45) !important;
+}
+
+html[data-theme='space'] .glitch-text:hover::after {
+  text-shadow: 2px 0 rgba(161, 161, 170, 0.45) !important;
+}
+
+html[data-theme='space'] ::selection {
+  background-color: #f4f4f5;
+  color: #08080a;
+}
+
+html[data-theme='space'] section:not(#hero):not(#finale)::after {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.14),
+    transparent
+  );
+}

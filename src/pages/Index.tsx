@@ -21,10 +21,11 @@ import PixelPet from '@/components/PixelPet';
 const Terminal = lazy(() => import('@/components/Terminal'));
 
 // Theme Architecture (Default, Halloween, Comic Book & Junglee Sanctuary)
-import { ThemeProvider } from '@/context/ThemeContext';
+import { ThemeProvider } from '@/context/ThemeProvider';
 import HalloweenGlobalLayer from '@/components/halloween/HalloweenGlobalLayer';
 import ComicGlobalLayer from '@/components/comic/ComicGlobalLayer';
 import JungleeGlobalLayer from '@zen-private/JungleeGlobalLayer';
+import SpaceGlobalLayer from '@space-private/SpaceGlobalLayer';
 
 const Index = () => {
   const [isLoading, setIsLoading] = useState(true);
@@ -56,6 +57,7 @@ const Index = () => {
         {!isLoading && <HalloweenGlobalLayer />}
         {!isLoading && <ComicGlobalLayer />}
         {!isLoading && <JungleeGlobalLayer />}
+        {!isLoading && <SpaceGlobalLayer />}
 
         {/* Dog mascot — position:absolute, scrolls with page, patrols sections */}
         {!isLoading && isPetVisible && <PixelPet />}
