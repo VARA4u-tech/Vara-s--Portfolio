@@ -98,6 +98,12 @@ export function Welcome({ run }: { run: Run }) {
                 d="M3 2h3v1H3zM10 0h2v3h-2zM17 2h4v1h-4z"
               />
             )}
+            {theme === 'space' && (
+              <path
+                fill="currentColor"
+                d="M11 1h2v3h-2zM10 0h4v1h-4zM0 10h2v3H0zM22 10h2v3h-2z"
+              />
+            )}
           </svg>
         </button>
       </div>
