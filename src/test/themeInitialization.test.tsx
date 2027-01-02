@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, act } from '@testing-library/react';
+import { ThemeProvider } from '@/context/ThemeProvider';
 import {
-  ThemeProvider,
   useTheme,
   resolveInitialTheme,
   THEME_STORAGE_KEY,
@@ -10,17 +10,25 @@ import {
 } from '@/context/ThemeContext';
 
 const ThemeHarness = () => {
-  const { theme, isDefault, isComic, isHalloween, isJunglee, setTheme } =
-    useTheme();
+  const {
+    theme,
+    isDefault,
+    isComic,
+    isHalloween,
+    isJunglee,
+    isSpace,
+    setTheme,
+  } = useTheme();
   return (
     <div>
       <span data-testid="theme">{theme}</span>
       <span data-testid="flags">
-        {`${isDefault}-${isComic}-${isHalloween}-${isJunglee}`}
+        {`${isDefault}-${isComic}-${isHalloween}-${isJunglee}-${isSpace}`}
       </span>
       <button onClick={() => setTheme('comic')}>comic</button>
       <button onClick={() => setTheme('halloween')}>halloween</button>
       <button onClick={() => setTheme('junglee')}>junglee</button>
+      <button onClick={() => setTheme('space')}>space</button>
       <button onClick={() => setTheme('default')}>default</button>
       <button onClick={() => setTheme('invalid' as SiteTheme)}>invalid</button>
     </div>
@@ -53,6 +61,10 @@ describe('Theme initialization and persistence', () => {
     window.localStorage.setItem(THEME_STORAGE_KEY, 'junglee');
     expect(resolveInitialTheme()).toBe('junglee');
     expect(document.documentElement.getAttribute('data-theme')).toBe('junglee');
+
+    window.localStorage.setItem(THEME_STORAGE_KEY, 'space');
+    expect(resolveInitialTheme()).toBe('space');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('space');
   });
 
   it('migrates legacy site_halloween_enabled=true only when site_theme is unset', () => {
@@ -82,7 +94,7 @@ describe('Theme initialization and persistence', () => {
 
     expect(screen.getByTestId('theme')).toHaveTextContent('default');
     expect(screen.getByTestId('flags')).toHaveTextContent(
-      'true-false-false-false',
+      'true-false-false-false-false',
     );
 
     act(() => {
@@ -105,6 +117,16 @@ describe('Theme initialization and persistence', () => {
     expect(screen.getByTestId('theme')).toHaveTextContent('junglee');
     expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('junglee');
     expect(document.documentElement.getAttribute('data-theme')).toBe('junglee');
+
+    act(() => {
+      screen.getByText('space').click();
+    });
+    expect(screen.getByTestId('theme')).toHaveTextContent('space');
+    expect(screen.getByTestId('flags')).toHaveTextContent(
+      'false-false-false-false-true',
+    );
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('space');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('space');
 
     act(() => {
       screen.getByText('invalid').click();
