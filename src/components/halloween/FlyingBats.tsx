@@ -136,36 +136,38 @@ export const FlyingBats: React.FC = () => {
                     {/* Bat Ears */}
                     <polygon points="30,14 28,9 32,12" />
                     <polygon points="34,14 36,9 32,12" />
-                    {/* Left Wing with flap motion */}
+                    {/* Left Wing with GPU-composited flap motion */}
                     <motion.path
                       d="M 28 18 Q 18 10 4 14 Q 10 24 16 26 Q 22 28 28 24 Z"
+                      style={{
+                        transformBox: 'view-box',
+                        transformOrigin: '28px 20px',
+                      }}
                       animate={{
-                        d: [
-                          'M 28 18 Q 18 10 4 14 Q 10 24 16 26 Q 22 28 28 24 Z',
-                          'M 28 18 Q 18 4 6 2 Q 12 16 18 20 Q 24 24 28 22 Z',
-                          'M 28 18 Q 18 10 4 14 Q 10 24 16 26 Q 22 28 28 24 Z',
-                        ],
+                        scaleY: [1, 0.35, 1],
+                        rotate: [0, 18, 0],
                       }}
                       transition={{
                         duration: 0.4,
                         repeat: Infinity,
-                        ease: 'linear',
+                        ease: 'easeInOut',
                       }}
                     />
-                    {/* Right Wing with flap motion */}
+                    {/* Right Wing with GPU-composited flap motion */}
                     <motion.path
                       d="M 36 18 Q 46 10 60 14 Q 54 24 48 26 Q 42 28 36 24 Z"
+                      style={{
+                        transformBox: 'view-box',
+                        transformOrigin: '36px 20px',
+                      }}
                       animate={{
-                        d: [
-                          'M 36 18 Q 46 10 60 14 Q 54 24 48 26 Q 42 28 36 24 Z',
-                          'M 36 18 Q 46 4 58 2 Q 52 16 46 20 Q 40 24 36 22 Z',
-                          'M 36 18 Q 46 10 60 14 Q 54 24 48 26 Q 42 28 36 24 Z',
-                        ],
+                        scaleY: [1, 0.35, 1],
+                        rotate: [0, -18, 0],
                       }}
                       transition={{
                         duration: 0.4,
                         repeat: Infinity,
-                        ease: 'linear',
+                        ease: 'easeInOut',
                       }}
                     />
                   </svg>
