@@ -147,6 +147,11 @@ const phrases = {
     'golden sparks light up the city',
     'the ink dries before dawn',
   ],
+  space: [
+    'white ink traces a silent ring',
+    'orbit steady at four hundred eight km',
+    'stars stay sharp in pure black void',
+  ],
 };
 
 function TypeSprint({
