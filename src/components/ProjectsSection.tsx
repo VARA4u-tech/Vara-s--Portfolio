@@ -5,7 +5,12 @@ import SectionBlock from './SectionBlock';
 import ProjectCard from './ProjectCard';
 import { playHover, playClick } from '@/hooks/useSoundEffects';
 import { PROJECTS, type FilterKey } from '@/data/projects';
-import { useComic, useHalloween, useJunglee } from '@/context/ThemeContext';
+import {
+  useComic,
+  useHalloween,
+  useJunglee,
+  useSpace,
+} from '@/context/ThemeContext';
 
 // ─── Filter definitions ───────────────────────────────────────────────────────
 const FILTERS: { key: FilterKey; label: string }[] = [
@@ -43,6 +48,7 @@ const ProjectsSection = () => {
   const { isComic } = useComic();
   const { isHalloween } = useHalloween();
   const { isJunglee } = useJunglee();
+  const { isSpace } = useSpace();
   const gridRef = useRef<HTMLDivElement>(null);
 
   const filtered =
@@ -76,22 +82,26 @@ const ProjectsSection = () => {
               aria-pressed={isActive}
               aria-label={`Filter by ${f.label} (${count} projects)`}
               className={[
-                'relative flex items-center gap-2 px-4 py-2 border-2 font-mono text-xs font-black uppercase tracking-widest transition-all duration-200 rounded-none select-none',
+                'relative flex items-center gap-2 px-4 py-2 font-mono text-xs font-black uppercase tracking-widest transition-all duration-200 rounded-none select-none',
                 isActive
-                  ? isComic
-                    ? 'bg-[#D9B45B] text-[#171717] border-[#FFFFFF] shadow-[4px_4px_0px_#B58B32]'
-                    : isHalloween
-                      ? 'bg-black text-[#FF7518] border-[#FF7518] shadow-[4px_4px_0px_0px_#FF7518]'
-                      : isJunglee
-                        ? 'bg-black text-[#8A9A86] border-[#4B5842] shadow-[4px_4px_0px_0px_#4B5842]'
-                        : 'bg-black text-white border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,0.2)]'
-                  : isComic
-                    ? 'bg-[#171717] text-[#D9D9D9] border-[#888888] shadow-[3px_3px_0px_#888888] hover:border-[#D9B45B] hover:text-[#FFFFFF] hover:shadow-[4px_4px_0px_#B58B32] hover:-translate-x-[1px] hover:-translate-y-[1px]'
-                    : isHalloween
-                      ? 'bg-white text-foreground border-black/40 shadow-[3px_3px_0px_0px_rgba(0,0,0,0.08)] hover:border-[#FF7518] hover:text-[#FF7518] hover:shadow-[4px_4px_0px_0px_#FF7518] hover:-translate-x-[1px] hover:-translate-y-[1px]'
-                      : isJunglee
-                        ? 'bg-white text-foreground border-black/40 shadow-[3px_3px_0px_0px_rgba(0,0,0,0.08)] hover:border-[#4B5842] hover:text-[#4B5842] hover:shadow-[4px_4px_0px_0px_#4B5842] hover:-translate-x-[1px] hover:-translate-y-[1px]'
-                        : 'bg-white text-foreground border-black/40 shadow-[3px_3px_0px_0px_rgba(0,0,0,0.08)] hover:border-black hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:-translate-x-[1px] hover:-translate-y-[1px]',
+                  ? isSpace
+                    ? 'border bg-[#F4F4F5] text-[#08080A] border-[#F4F4F5]'
+                    : isComic
+                      ? 'border-2 bg-[#D9B45B] text-[#171717] border-[#FFFFFF] shadow-[4px_4px_0px_#B58B32]'
+                      : isHalloween
+                        ? 'border-2 bg-black text-[#FF7518] border-[#FF7518] shadow-[4px_4px_0px_0px_#FF7518]'
+                        : isJunglee
+                          ? 'border-2 bg-black text-[#8A9A86] border-[#4B5842] shadow-[4px_4px_0px_0px_#4B5842]'
+                          : 'border-2 bg-black text-white border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,0.2)]'
+                  : isSpace
+                    ? 'border bg-[#111114] text-[#A1A1AA] border-white/15 hover:border-white hover:text-[#F4F4F5]'
+                    : isComic
+                      ? 'border-2 bg-[#171717] text-[#D9D9D9] border-[#888888] shadow-[3px_3px_0px_#888888] hover:border-[#D9B45B] hover:text-[#FFFFFF] hover:shadow-[4px_4px_0px_#B58B32] hover:-translate-x-[1px] hover:-translate-y-[1px]'
+                      : isHalloween
+                        ? 'border-2 bg-white text-foreground border-black/40 shadow-[3px_3px_0px_0px_rgba(0,0,0,0.08)] hover:border-[#FF7518] hover:text-[#FF7518] hover:shadow-[4px_4px_0px_0px_#FF7518] hover:-translate-x-[1px] hover:-translate-y-[1px]'
+                        : isJunglee
+                          ? 'border-2 bg-white text-foreground border-black/40 shadow-[3px_3px_0px_0px_rgba(0,0,0,0.08)] hover:border-[#4B5842] hover:text-[#4B5842] hover:shadow-[4px_4px_0px_0px_#4B5842] hover:-translate-x-[1px] hover:-translate-y-[1px]'
+                          : 'border-2 bg-white text-foreground border-black/40 shadow-[3px_3px_0px_0px_rgba(0,0,0,0.08)] hover:border-black hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:-translate-x-[1px] hover:-translate-y-[1px]',
               ].join(' ')}
             >
               <span>{f.label}</span>
@@ -100,18 +110,22 @@ const ProjectsSection = () => {
                 className={[
                   'inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[9px] font-black rounded-none border transition-colors duration-200',
                   isActive
-                    ? isComic
-                      ? 'bg-[#171717] text-[#FFFFFF] border-[#171717]'
-                      : isHalloween
-                        ? 'bg-[#FF7518] text-black border-[#FF7518]'
+                    ? isSpace
+                      ? 'bg-[#08080A] text-[#F4F4F5] border-[#08080A]'
+                      : isComic
+                        ? 'bg-[#171717] text-[#FFFFFF] border-[#171717]'
+                        : isHalloween
+                          ? 'bg-[#FF7518] text-black border-[#FF7518]'
+                          : isJunglee
+                            ? 'bg-[#4B5842] text-white border-[#4B5842]'
+                            : 'bg-white text-black border-white/40'
+                    : isSpace
+                      ? 'bg-white/[0.08] text-[#D4D4D8] border-white/15'
+                      : isComic
+                        ? 'bg-[#D9D9D9] text-[#171717] border-[#D9D9D9]'
                         : isJunglee
-                          ? 'bg-[#4B5842] text-white border-[#4B5842]'
-                          : 'bg-white text-black border-white/40'
-                    : isComic
-                      ? 'bg-[#D9D9D9] text-[#171717] border-[#D9D9D9]'
-                      : isJunglee
-                        ? 'bg-black/5 text-black border-black/10'
-                        : 'bg-black/8 text-black border-black/10',
+                          ? 'bg-black/5 text-black border-black/10'
+                          : 'bg-black/8 text-black border-black/10',
                 ].join(' ')}
               >
                 {count}
@@ -122,13 +136,15 @@ const ProjectsSection = () => {
                 <motion.span
                   layoutId="filter-underline"
                   className={`absolute bottom-0 left-0 right-0 h-[3px] ${
-                    isComic
-                      ? 'bg-[#171717]'
-                      : isHalloween
-                        ? 'bg-[#FF7518]'
-                        : isJunglee
-                          ? 'bg-[#4B5842]'
-                          : 'bg-white/40'
+                    isSpace
+                      ? 'bg-[#08080A]/40'
+                      : isComic
+                        ? 'bg-[#171717]'
+                        : isHalloween
+                          ? 'bg-[#FF7518]'
+                          : isJunglee
+                            ? 'bg-[#4B5842]'
+                            : 'bg-white/40'
                   }`}
                   transition={{ type: 'spring', stiffness: 400, damping: 35 }}
                 />
@@ -140,7 +156,11 @@ const ProjectsSection = () => {
         {/* Total label */}
         <span
           className={`ml-auto self-center font-mono text-[10px] uppercase tracking-widest hidden sm:block ${
-            isComic ? 'text-[#888888]' : 'text-foreground/40'
+            isSpace
+              ? 'text-[#A1A1AA]'
+              : isComic
+                ? 'text-[#888888]'
+                : 'text-foreground/40'
           }`}
         >
           {filtered.length} / {PROJECTS.length} shown
@@ -195,7 +215,11 @@ const ProjectsSection = () => {
           >
             <p
               className={`font-mono text-sm uppercase tracking-widest ${
-                isComic ? 'text-[#888888]' : 'text-foreground/40'
+                isSpace
+                  ? 'text-[#A1A1AA]'
+                  : isComic
+                    ? 'text-[#888888]'
+                    : 'text-foreground/40'
               }`}
             >
               No projects in this category yet.
@@ -211,14 +235,16 @@ const ProjectsSection = () => {
           target="_blank"
           rel="noopener noreferrer"
           onClick={playClick}
-          className={`group flex items-center gap-3 text-xs font-black uppercase tracking-[0.2em] border-b-2 pb-1 hover:gap-5 transition-all w-fit ${
-            isComic
-              ? 'text-[#FFFFFF] border-[#D9B45B] hover:text-[#D9B45B]'
-              : isHalloween
-                ? 'border-[#FF7518] hover:text-[#FF7518]'
-                : isJunglee
-                  ? 'border-[#4B5842] text-[#4B5842] hover:text-[#2D3A29]'
-                  : 'border-black'
+          className={`group flex items-center gap-3 text-xs font-black uppercase tracking-[0.2em] pb-1 hover:gap-5 transition-all w-fit ${
+            isSpace
+              ? 'border-b border-white/40 text-[#F4F4F5] hover:border-white hover:text-white'
+              : isComic
+                ? 'border-b-2 text-[#FFFFFF] border-[#D9B45B] hover:text-[#D9B45B]'
+                : isHalloween
+                  ? 'border-b-2 border-[#FF7518] hover:text-[#FF7518]'
+                  : isJunglee
+                    ? 'border-b-2 border-[#4B5842] text-[#4B5842] hover:text-[#2D3A29]'
+                    : 'border-b-2 border-black'
           }`}
         >
           <Github className="w-4 h-4" />
