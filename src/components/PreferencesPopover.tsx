@@ -28,7 +28,7 @@ const SpiderNavIcon = ({ className = '' }: { className?: string }) => (
 );
 
 export const PreferencesPopover: React.FC = () => {
-  const { isComic, isHalloween, isJunglee } = useTheme();
+  const { isComic, isHalloween, isJunglee, isSpace } = useTheme();
   const { setMasterVolume } = useSoundEffects();
 
   const [open, setOpen] = useState(false);
@@ -124,21 +124,25 @@ export const PreferencesPopover: React.FC = () => {
         aria-label="Site preferences (Companion and Sound)"
         title="Preferences"
         className={`p-2 border-2 transition-all duration-200 active:scale-95 rounded-none relative ${
-          isComic
-            ? 'border-[#D9D9D9] bg-[#FFFFFF] text-[#171717] shadow-[3px_3px_0px_#888888] hover:border-[#D9B45B] hover:shadow-[3px_3px_0px_#B58B32]'
-            : isHalloween
-              ? 'border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:border-[#FF7518] hover:shadow-[4px_4px_0px_0px_#FF7518]'
-              : 'border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:bg-black hover:text-white hover:shadow-none hover:translate-x-[1px] hover:translate-y-[1px]'
+          isSpace
+            ? 'border border-white/20 bg-[#111114] text-[#F4F4F5] hover:border-white'
+            : isComic
+              ? 'border-[#D9D9D9] bg-[#FFFFFF] text-[#171717] shadow-[3px_3px_0px_#888888] hover:border-[#D9B45B] hover:shadow-[3px_3px_0px_#B58B32]'
+              : isHalloween
+                ? 'border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:border-[#FF7518] hover:shadow-[4px_4px_0px_0px_#FF7518]'
+                : 'border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:bg-black hover:text-white hover:shadow-none hover:translate-x-[1px] hover:translate-y-[1px]'
         }`}
       >
         <SlidersHorizontal className="w-4 h-4" />
         {/* Subtle dot if muted or companion hidden */}
-        {(isMuted || (!isJunglee && !isPetVisible)) && (
+        {(isMuted || (!isJunglee && !isSpace && !isPetVisible)) && (
           <span
             className={`absolute -top-1 -right-1 w-2 h-2 border ${
-              isComic
-                ? 'bg-[#D9B45B] border-[#171717]'
-                : 'bg-[#FF7518] border-black'
+              isSpace
+                ? 'bg-white border-[#08080A]'
+                : isComic
+                  ? 'bg-[#D9B45B] border-[#171717]'
+                  : 'bg-[#FF7518] border-black'
             }`}
           />
         )}
@@ -148,27 +152,31 @@ export const PreferencesPopover: React.FC = () => {
         <div
           role="dialog"
           aria-label="Preferences"
-          className={`absolute right-0 mt-2.5 w-60 p-2.5 z-50 rounded-none border-2 animate-in fade-in slide-in-from-top-2 duration-150 ${
-            isComic
-              ? 'bg-[#FFFFFF] border-[#171717] text-[#171717] shadow-[6px_6px_0px_#D9B45B]'
-              : isHalloween
-                ? 'bg-white border-black text-black shadow-[6px_6px_0px_#FF7518]'
-                : 'bg-white border-black text-black shadow-[6px_6px_0px_rgba(0,0,0,1)]'
+          className={`absolute right-0 mt-2.5 w-60 p-2.5 z-50 rounded-none border animate-in fade-in slide-in-from-top-2 duration-150 ${
+            isSpace
+              ? 'bg-[#111114] border-white/25 text-[#F4F4F5]'
+              : isComic
+                ? 'border-2 bg-[#FFFFFF] border-[#171717] text-[#171717] shadow-[6px_6px_0px_#D9B45B]'
+                : isHalloween
+                  ? 'border-2 bg-white border-black text-black shadow-[6px_6px_0px_#FF7518]'
+                  : 'border-2 bg-white border-black text-black shadow-[6px_6px_0px_rgba(0,0,0,1)]'
           }`}
         >
           <div
             className={`px-2 py-1.5 mb-2 border-b font-mono text-[9px] font-black uppercase tracking-[0.2em] ${
-              isComic
-                ? 'border-[#D9D9D9] text-[#888888]'
-                : 'border-black/10 text-black/50'
+              isSpace
+                ? 'border-white/10 text-[#A1A1AA]'
+                : isComic
+                  ? 'border-[#D9D9D9] text-[#888888]'
+                  : 'border-black/10 text-black/50'
             }`}
           >
             Preferences
           </div>
 
           <div className="space-y-1.5">
-            {/* Companion Toggle Row (hidden in Zen Botanical where footer pond frog lives) */}
-            {!isJunglee && (
+            {/* Companion Toggle Row (hidden in Zen Botanical & Space where footer companion lives) */}
+            {!isJunglee && !isSpace && (
               <button
                 type="button"
                 onClick={togglePet}
@@ -207,9 +215,11 @@ export const PreferencesPopover: React.FC = () => {
               onMouseEnter={playHover}
               aria-pressed={!isMuted}
               className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 border transition-colors rounded-none ${
-                isComic
-                  ? 'border-[#D9D9D9] hover:border-[#171717] hover:bg-[#D9D9D9]/50 text-[#171717]'
-                  : 'border-black/10 hover:border-black hover:bg-black/5 text-black'
+                isSpace
+                  ? 'border-white/15 hover:border-white hover:bg-white/[0.06] text-[#F4F4F5]'
+                  : isComic
+                    ? 'border-[#D9D9D9] hover:border-[#171717] hover:bg-[#D9D9D9]/50 text-[#171717]'
+                    : 'border-black/10 hover:border-black hover:bg-black/5 text-black'
               }`}
             >
               <span className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider">
@@ -223,12 +233,16 @@ export const PreferencesPopover: React.FC = () => {
               <span
                 className={`px-1.5 py-0.5 font-mono text-[9px] font-black uppercase border ${
                   !isMuted
-                    ? isComic
-                      ? 'bg-[#D9B45B] text-[#171717] border-[#171717]'
-                      : 'bg-black text-white border-black'
-                    : isComic
-                      ? 'bg-[#D9D9D9] text-[#888888] border-[#888888]'
-                      : 'bg-black/10 text-black/50 border-black/20'
+                    ? isSpace
+                      ? 'bg-[#F4F4F5] text-[#08080A] border-[#F4F4F5]'
+                      : isComic
+                        ? 'bg-[#D9B45B] text-[#171717] border-[#171717]'
+                        : 'bg-black text-white border-black'
+                    : isSpace
+                      ? 'bg-[#08080A] text-[#A1A1AA] border-white/15'
+                      : isComic
+                        ? 'bg-[#D9D9D9] text-[#888888] border-[#888888]'
+                        : 'bg-black/10 text-black/50 border-black/20'
                 }`}
               >
                 {isMuted ? 'MUTED' : 'ON'}
