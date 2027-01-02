@@ -25,6 +25,12 @@ export const THEMES = {
     secret: 'pow',
     hint: 'Try pow for a secret panel.',
   },
+  space: {
+    name: 'Space',
+    command: 'space',
+    secret: 'orbit',
+    hint: 'Try orbit to chart a star.',
+  },
 } satisfies Record<
   SiteTheme,
   { name: string; command: string; secret: string; hint: string }
