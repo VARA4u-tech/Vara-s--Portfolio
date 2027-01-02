@@ -70,7 +70,13 @@
     <script>
       (function () {
         try {
-          var valid = { default: true, halloween: true, comic: true };
+          var valid = {
+            default: true,
+            halloween: true,
+            comic: true,
+            junglee: true,
+            space: true,
+          };
           var raw = window.localStorage.getItem('site_theme');
           var theme = 'default';
           if (raw !== null) {

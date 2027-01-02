@@ -70,5 +70,8 @@ $RECYCLE.BIN/
 src/components/junglee/
 src/hooks/useZenInkRain.ts
 
+# Private Monochrome Space Theme Illustrations & Scroll Motion (keep local, deploy via `npx vercel --prod`)
+src/components/space/
+
 .vercel
 .env*
