@@ -74,6 +74,8 @@ const StringAnimation = ({ className = '' }: StringAnimationProps) => {
     >
       <svg className="w-full h-full pointer-events-none">
         <motion.path
+          d="M 0 50 Q 0 50 0 50"
+          initial={{ d: 'M 0 50 Q 0 50 0 50' }}
           animate={controls}
           fill="transparent"
           stroke="currentColor"
