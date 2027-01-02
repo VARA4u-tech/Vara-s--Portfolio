@@ -65,6 +65,7 @@ const PixelCursor = ({ isWhite = false }: PixelCursorProps) => {
       const isComic = themeAttr === 'comic';
       const isHalloween = themeAttr === 'halloween';
       const isJunglee = themeAttr === 'junglee';
+      const isSpace = themeAttr === 'space';
 
       for (let i = 0; i < SPAWN_COUNT; i++) {
         const size = Math.random() * 5 + 3; // 3–8px
@@ -74,6 +75,17 @@ const PixelCursor = ({ isWhite = false }: PixelCursorProps) => {
         if (isWhite) {
           const val = 255 - Math.floor(Math.random() * 50);
           color = `rgb(${val},${val},${val})`;
+        } else if (isSpace) {
+          // Strictly monochrome crisp starlight dust
+          const rand = Math.random();
+          if (rand < 0.6) {
+            color = '#FFFFFF';
+          } else if (rand < 0.9) {
+            color = '#D4D4D8';
+          } else {
+            color = '#71717A';
+          }
+          glow = false;
         } else if (isJunglee) {
           // Zen Botanical: Zen olive, botanical sage, bamboo sand, sumi ink
           const rand = Math.random();
