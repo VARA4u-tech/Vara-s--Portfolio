@@ -165,6 +165,8 @@ export function reply(command: string, raw: string, run: Run) {
       return 'A ghost just pushed a commit. No body, just a message.';
     case 'pow':
       return '★ KAPOW! ★  The semicolon strikes back in issue #02.';
+    case 'orbit':
+      return '·  +  ˚  ○  —  ✦   Orbit steady at 408 km. All systems monochrome.';
     case '42':
       return 'The answer is correct. Still looking for the question.';
     case 'sudo make me a sandwich':
@@ -176,7 +178,14 @@ export function reply(command: string, raw: string, run: Run) {
             You found the hidden file. Try the secret commands from each theme.
           </p>
           <Shortcuts
-            items={['coffee', 'bloom', 'boo', 'pow', 'sudo make me a sandwich']}
+            items={[
+              'coffee',
+              'bloom',
+              'boo',
+              'pow',
+              'orbit',
+              'sudo make me a sandwich',
+            ]}
             run={run}
           />
         </div>
