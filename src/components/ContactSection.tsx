@@ -28,7 +28,12 @@ import {
   Twitter,
 } from 'lucide-react';
 import { PROFILE, SOCIAL_LINKS } from '@/data/constants';
-import { useHalloween, useComic, useJunglee } from '@/context/ThemeContext';
+import {
+  useHalloween,
+  useComic,
+  useJunglee,
+  useSpace,
+} from '@/context/ThemeContext';
 import JackOLantern from './halloween/JackOLantern';
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -57,6 +62,7 @@ const ContactSection = () => {
   const { isHalloween } = useHalloween();
   const { isComic } = useComic();
   const { isJunglee } = useJunglee();
+  const { isSpace } = useSpace();
   const [copied, setCopied] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -169,9 +175,11 @@ const ContactSection = () => {
         particleCount: 100,
         spread: 70,
         origin: { y: 0.6 },
-        colors: isHalloween
-          ? ['#FF7518', '#0B0B0B', '#301934', '#FFA000', '#F5F5F5']
-          : ['#000000', '#2563eb', '#16a34a', '#d97706', '#db2777'],
+        colors: isSpace
+          ? ['#FFFFFF', '#F4F4F5', '#D4D4D8', '#A1A1AA', '#3F3F46']
+          : isHalloween
+            ? ['#FF7518', '#0B0B0B', '#301934', '#FFA000', '#F5F5F5']
+            : ['#000000', '#2563eb', '#16a34a', '#d97706', '#db2777'],
       });
       setIsSubmitted(true);
       toast.success('Your message has been received!');
@@ -200,9 +208,11 @@ const ContactSection = () => {
         <ScrollReveal animation="fade-in" className="space-y-8 md:space-y-10">
           <p
             className={`leading-relaxed text-lg ${
-              isComic
-                ? 'text-[#D9D9D9] font-normal'
-                : 'text-foreground/80 font-light'
+              isSpace
+                ? 'text-[#D4D4D8] font-normal'
+                : isComic
+                  ? 'text-[#D9D9D9] font-normal'
+                  : 'text-foreground/80 font-light'
             }`}
           >
             I'm always interested in hearing about new projects and
@@ -213,24 +223,28 @@ const ContactSection = () => {
           <div className="space-y-6">
             <div
               className={`group flex items-center gap-4 p-4 transition-all duration-300 rounded-none ${
-                isComic
-                  ? 'comic-panel-white'
-                  : isHalloween
-                    ? 'border border-black/20 bg-white/80 hover:border-[#FF7518] hover:shadow-[4px_4px_0px_0px_#FF7518]'
-                    : isJunglee
-                      ? 'border border-black/20 bg-white/80 hover:border-[#4B5842] hover:shadow-[4px_4px_0px_0px_#4B5842]'
-                      : 'border border-foreground/10 bg-white/50 hover:border-black'
+                isSpace
+                  ? 'space-shape-contact-card border border-white/15 bg-[#111114] text-[#F4F4F5] hover:border-white'
+                  : isComic
+                    ? 'comic-panel-white'
+                    : isHalloween
+                      ? 'border border-black/20 bg-white/80 hover:border-[#FF7518] hover:shadow-[4px_4px_0px_0px_#FF7518]'
+                      : isJunglee
+                        ? 'border border-black/20 bg-white/80 hover:border-[#4B5842] hover:shadow-[4px_4px_0px_0px_#4B5842]'
+                        : 'border border-foreground/10 bg-white/50 hover:border-black'
               }`}
             >
               <div
                 className={`p-3 self-start rounded-none ${
-                  isComic
-                    ? 'bg-[#171717] text-[#D9B45B] border border-[#171717]'
-                    : isHalloween
-                      ? 'bg-black text-[#FF7518]'
-                      : isJunglee
-                        ? 'bg-black text-[#8A9A86]'
-                        : 'bg-black text-white'
+                  isSpace
+                    ? 'bg-[#08080A] border border-white/25 text-[#F4F4F5]'
+                    : isComic
+                      ? 'bg-[#171717] text-[#D9B45B] border border-[#171717]'
+                      : isHalloween
+                        ? 'bg-black text-[#FF7518]'
+                        : isJunglee
+                          ? 'bg-black text-[#8A9A86]'
+                          : 'bg-black text-white'
                 }`}
               >
                 <Mail className="w-5 h-5" />
@@ -238,18 +252,24 @@ const ContactSection = () => {
               <div className="flex-1 min-w-0">
                 <p
                   className={`text-xs uppercase tracking-widest mb-1 ${
-                    isComic
-                      ? 'text-[#888888]'
-                      : isJunglee
-                        ? 'text-[#4B5842]'
-                        : 'text-foreground/50'
+                    isSpace
+                      ? 'text-[#A1A1AA]'
+                      : isComic
+                        ? 'text-[#888888]'
+                        : isJunglee
+                          ? 'text-[#4B5842]'
+                          : 'text-foreground/50'
                   }`}
                 >
                   Email
                 </p>
                 <p
                   className={`font-mono text-sm break-all font-bold ${
-                    isComic ? 'text-[#171717]' : ''
+                    isSpace
+                      ? 'text-[#F4F4F5]'
+                      : isComic
+                        ? 'text-[#171717]'
+                        : ''
                   }`}
                 >
                   {PROFILE.email}
@@ -257,24 +277,32 @@ const ContactSection = () => {
               </div>
               <button
                 onClick={copyEmail}
-                className="p-2 hover:bg-black/5 rounded-none transition-colors relative"
+                className={`p-2 rounded-none transition-colors relative ${
+                  isSpace ? 'hover:bg-white/10' : 'hover:bg-black/5'
+                }`}
                 title="Copy email"
                 aria-label={copied ? 'Email copied' : 'Copy email address'}
               >
                 {copied ? (
                   <Check
                     className={`w-4 h-4 ${
-                      isJunglee ? 'text-[#4B5842]' : 'text-[#171717]'
+                      isSpace
+                        ? 'text-[#F4F4F5]'
+                        : isJunglee
+                          ? 'text-[#4B5842]'
+                          : 'text-[#171717]'
                     }`}
                   />
                 ) : (
                   <Copy
                     className={`w-4 h-4 ${
-                      isComic
-                        ? 'text-[#888888]'
-                        : isJunglee
-                          ? 'text-[#4B5842]'
-                          : 'text-foreground/40'
+                      isSpace
+                        ? 'text-[#A1A1AA]'
+                        : isComic
+                          ? 'text-[#888888]'
+                          : isJunglee
+                            ? 'text-[#4B5842]'
+                            : 'text-foreground/40'
                     }`}
                   />
                 )}
@@ -283,24 +311,28 @@ const ContactSection = () => {
 
             <div
               className={`flex items-center gap-4 p-4 transition-all duration-300 rounded-none ${
-                isComic
-                  ? 'comic-panel-concrete'
-                  : isHalloween
-                    ? 'border border-black/20 bg-white/80 hover:border-[#FF7518] hover:shadow-[4px_4px_0px_0px_#FF7518]'
-                    : isJunglee
-                      ? 'border border-black/20 bg-white/80 hover:border-[#4B5842] hover:shadow-[4px_4px_0px_0px_#4B5842]'
-                      : 'border border-foreground/10 bg-white/50 hover:border-black'
+                isSpace
+                  ? 'space-shape-contact-card border border-white/15 bg-[#111114] text-[#F4F4F5] hover:border-white'
+                  : isComic
+                    ? 'comic-panel-concrete'
+                    : isHalloween
+                      ? 'border border-black/20 bg-white/80 hover:border-[#FF7518] hover:shadow-[4px_4px_0px_0px_#FF7518]'
+                      : isJunglee
+                        ? 'border border-black/20 bg-white/80 hover:border-[#4B5842] hover:shadow-[4px_4px_0px_0px_#4B5842]'
+                        : 'border border-foreground/10 bg-white/50 hover:border-black'
               }`}
             >
               <div
                 className={`p-3 self-start rounded-none ${
-                  isComic
-                    ? 'bg-[#171717] text-[#D9B45B] border border-[#171717]'
-                    : isHalloween
-                      ? 'bg-black text-[#FF7518]'
-                      : isJunglee
-                        ? 'bg-black text-[#8A9A86]'
-                        : 'bg-black text-white'
+                  isSpace
+                    ? 'bg-[#08080A] border border-white/25 text-[#F4F4F5]'
+                    : isComic
+                      ? 'bg-[#171717] text-[#D9B45B] border border-[#171717]'
+                      : isHalloween
+                        ? 'bg-black text-[#FF7518]'
+                        : isJunglee
+                          ? 'bg-black text-[#8A9A86]'
+                          : 'bg-black text-white'
                 }`}
               >
                 <LucideGlobe2 className="w-5 h-5" />
@@ -308,18 +340,24 @@ const ContactSection = () => {
               <div>
                 <p
                   className={`text-xs uppercase tracking-widest mb-1 ${
-                    isComic
-                      ? 'text-[#171717]/70'
-                      : isJunglee
-                        ? 'text-[#4B5842]'
-                        : 'text-foreground/50'
+                    isSpace
+                      ? 'text-[#A1A1AA]'
+                      : isComic
+                        ? 'text-[#171717]/70'
+                        : isJunglee
+                          ? 'text-[#4B5842]'
+                          : 'text-foreground/50'
                   }`}
                 >
                   Current Status
                 </p>
                 <p
                   className={`font-mono text-sm flex items-center gap-2 font-bold ${
-                    isComic ? 'text-[#171717]' : ''
+                    isSpace
+                      ? 'text-[#F4F4F5]'
+                      : isComic
+                        ? 'text-[#171717]'
+                        : ''
                   }`}
                 >
                   AVAILABLE_FOR_PROJECTS
@@ -336,11 +374,13 @@ const ContactSection = () => {
           <div>
             <p
               className={`text-xs uppercase tracking-widest mb-4 ${
-                isComic
-                  ? 'text-[#888888]'
-                  : isJunglee
-                    ? 'text-[#4B5842]'
-                    : 'text-foreground/50'
+                isSpace
+                  ? 'text-[#A1A1AA]'
+                  : isComic
+                    ? 'text-[#888888]'
+                    : isJunglee
+                      ? 'text-[#4B5842]'
+                      : 'text-foreground/50'
               }`}
             >
               Connect
@@ -358,13 +398,15 @@ const ContactSection = () => {
                     onClick={playClick}
                     aria-label={link.label}
                     className={`p-3 border transition-all duration-200 hover:-translate-y-0.5 active:scale-95 touch-manipulation rounded-none ${
-                      isComic
-                        ? 'border-2 border-[#D9D9D9] bg-[#171717] text-[#FFFFFF] shadow-[3px_3px_0px_#888888] hover:bg-[#D9B45B] hover:text-[#171717] hover:border-[#171717] hover:shadow-[4px_4px_0px_#B58B32]'
-                        : isHalloween
-                          ? 'border-black/25 bg-white text-black hover:bg-black hover:text-[#FF7518] hover:border-[#FF7518] hover:shadow-[3px_3px_0px_0px_#FF7518]'
-                          : isJunglee
-                            ? 'border-black/25 bg-white text-black hover:bg-black hover:text-[#8A9A86] hover:border-[#4B5842] hover:shadow-[3px_3px_0px_0px_#4B5842]'
-                            : 'border-foreground/20 hover:bg-black hover:text-white'
+                      isSpace
+                        ? 'border-white/20 bg-[#111114] text-[#F4F4F5] hover:bg-[#F4F4F5] hover:text-[#08080A] hover:border-[#F4F4F5]'
+                        : isComic
+                          ? 'border-2 border-[#D9D9D9] bg-[#171717] text-[#FFFFFF] shadow-[3px_3px_0px_#888888] hover:bg-[#D9B45B] hover:text-[#171717] hover:border-[#171717] hover:shadow-[4px_4px_0px_#B58B32]'
+                          : isHalloween
+                            ? 'border-black/25 bg-white text-black hover:bg-black hover:text-[#FF7518] hover:border-[#FF7518] hover:shadow-[3px_3px_0px_0px_#FF7518]'
+                            : isJunglee
+                              ? 'border-black/25 bg-white text-black hover:bg-black hover:text-[#8A9A86] hover:border-[#4B5842] hover:shadow-[3px_3px_0px_0px_#4B5842]'
+                              : 'border-foreground/20 hover:bg-black hover:text-white'
                     }`}
                   >
                     <Icon className="w-5 h-5" />
@@ -379,33 +421,45 @@ const ContactSection = () => {
         <ScrollReveal animation="fade-up" delay={0.2} className="w-full">
           {isSubmitted ? (
             <div
-              className={`flex flex-col items-center justify-center p-8 border-2 text-center space-y-6 animate-fade-in min-h-[400px] rounded-none ${
-                isComic
-                  ? 'comic-panel-white'
-                  : isHalloween
-                    ? 'border-black bg-white shadow-[8px_8px_0px_0px_#FF7518]'
-                    : isJunglee
-                      ? 'border-black bg-white shadow-[8px_8px_0px_0px_#4B5842]'
-                      : 'border-black bg-white shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]'
+              className={`flex flex-col items-center justify-center p-8 text-center space-y-6 animate-fade-in min-h-[400px] rounded-none ${
+                isSpace
+                  ? 'space-shape-brackets border border-white/25 bg-[#111114] text-[#F4F4F5]'
+                  : isComic
+                    ? 'border-2 comic-panel-white'
+                    : isHalloween
+                      ? 'border-2 border-black bg-white shadow-[8px_8px_0px_0px_#FF7518]'
+                      : isJunglee
+                        ? 'border-2 border-black bg-white shadow-[8px_8px_0px_0px_#4B5842]'
+                        : 'border-2 border-black bg-white shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]'
               }`}
             >
               <div
                 className={`p-4 border-2 rounded-none ${
-                  isComic
-                    ? 'bg-[#D9B45B] border-[#171717] text-[#171717]'
-                    : isHalloween
-                      ? 'bg-black border-black text-[#FF7518]'
-                      : isJunglee
-                        ? 'bg-black border-black text-[#8A9A86]'
-                        : 'bg-black border-black text-white animate-pulse'
+                  isSpace
+                    ? 'bg-[#F4F4F5] border-[#F4F4F5] text-[#08080A]'
+                    : isComic
+                      ? 'bg-[#D9B45B] border-[#171717] text-[#171717]'
+                      : isHalloween
+                        ? 'bg-black border-black text-[#FF7518]'
+                        : isJunglee
+                          ? 'bg-black border-black text-[#8A9A86]'
+                          : 'bg-black border-black text-white animate-pulse'
                 }`}
               >
                 <CheckCircle className="w-12 h-12" />
               </div>
-              <h3 className="font-mono text-2xl font-black uppercase tracking-wider text-[#171717]">
+              <h3
+                className={`font-mono text-2xl font-black uppercase tracking-wider ${
+                  isSpace ? 'text-[#F4F4F5]' : 'text-[#171717]'
+                }`}
+              >
                 Message Received!
               </h3>
-              <p className="text-sm font-normal leading-relaxed max-w-sm text-[#171717]/80">
+              <p
+                className={`text-sm font-normal leading-relaxed max-w-sm ${
+                  isSpace ? 'text-[#D4D4D8]' : 'text-[#171717]/80'
+                }`}
+              >
                 Thank you for reaching out, <strong>{getValues('name')}</strong>
                 . Your message has been successfully routed. I'll get back to
                 you as soon as possible.
@@ -414,11 +468,13 @@ const ContactSection = () => {
               {isDemoMode && (
                 <div
                   className={`p-4 border font-mono text-[10px] text-left space-y-1 max-w-sm rounded-none ${
-                    isComic
-                      ? 'bg-[#D9D9D9] border-[#171717] text-[#171717]'
-                      : isJunglee
-                        ? 'bg-black text-[#8A9A86] border border-[#4B5842]'
-                        : 'bg-amber-50 border-amber-500 text-amber-800'
+                    isSpace
+                      ? 'bg-[#08080A] border-white/20 text-[#D4D4D8]'
+                      : isComic
+                        ? 'bg-[#D9D9D9] border-[#171717] text-[#171717]'
+                        : isJunglee
+                          ? 'bg-black text-[#8A9A86] border border-[#4B5842]'
+                          : 'bg-amber-50 border-amber-500 text-amber-800'
                   }`}
                 >
                   <p className="font-bold uppercase tracking-wider flex items-center gap-1">
@@ -441,14 +497,16 @@ const ContactSection = () => {
                   setIsSubmitted(false);
                   reset();
                 }}
-                className={`px-6 py-3 border-2 font-mono uppercase text-xs tracking-widest font-bold transition-all duration-200 active:scale-95 rounded-none ${
-                  isComic
-                    ? 'border-[#171717] bg-[#171717] text-[#FFFFFF] hover:bg-[#D9B45B] hover:text-[#171717] shadow-[4px_4px_0px_#B58B32]'
-                    : isHalloween
-                      ? 'border-black bg-black text-white hover:bg-white hover:text-black hover:shadow-[4px_4px_0px_0px_#FF7518]'
-                      : isJunglee
-                        ? 'border-black bg-black text-white hover:bg-white hover:text-black hover:shadow-[4px_4px_0px_0px_#4B5842]'
-                        : 'border-black bg-black text-white hover:bg-white hover:text-black hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]'
+                className={`px-6 py-3 font-mono uppercase text-xs tracking-widest font-bold transition-all duration-200 active:scale-95 rounded-none ${
+                  isSpace
+                    ? 'border border-[#F4F4F5] bg-[#F4F4F5] text-[#08080A] hover:bg-[#08080A] hover:text-[#F4F4F5] hover:border-white'
+                    : isComic
+                      ? 'border-2 border-[#171717] bg-[#171717] text-[#FFFFFF] hover:bg-[#D9B45B] hover:text-[#171717] shadow-[4px_4px_0px_#B58B32]'
+                      : isHalloween
+                        ? 'border-2 border-black bg-black text-white hover:bg-white hover:text-black hover:shadow-[4px_4px_0px_0px_#FF7518]'
+                        : isJunglee
+                          ? 'border-2 border-black bg-black text-white hover:bg-white hover:text-black hover:shadow-[4px_4px_0px_0px_#4B5842]'
+                          : 'border-2 border-black bg-black text-white hover:bg-white hover:text-black hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]'
                 }`}
               >
                 Send Another Message
@@ -477,10 +535,12 @@ const ContactSection = () => {
               </div>
               {submitError && (
                 <div
-                  className={`flex items-start gap-3 p-4 border-2 font-mono text-xs rounded-none ${
-                    isComic
-                      ? 'bg-[#D9D9D9] border-[#B58B32] text-[#171717]'
-                      : 'bg-red-50 border-red-500 text-red-700'
+                  className={`flex items-start gap-3 p-4 font-mono text-xs rounded-none ${
+                    isSpace
+                      ? 'border border-white bg-[#111114] text-[#F4F4F5]'
+                      : isComic
+                        ? 'border-2 bg-[#D9D9D9] border-[#B58B32] text-[#171717]'
+                        : 'border-2 bg-red-50 border-red-500 text-red-700'
                   }`}
                 >
                   <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
@@ -498,42 +558,54 @@ const ContactSection = () => {
                   type="text"
                   placeholder=" "
                   {...register('name')}
-                  className={`peer w-full border-2 px-4 py-4 focus:outline-none transition-all duration-200 rounded-none ${
-                    isComic
-                      ? `bg-[#171717] text-[#FFFFFF] ${
+                  className={`peer w-full px-4 py-4 focus:outline-none transition-all duration-200 rounded-none ${
+                    isSpace
+                      ? `space-shape-input border bg-[#08080A] text-[#F4F4F5] ${
                           errors.name
-                            ? 'border-[#D9B45B]'
-                            : 'border-[#888888] focus:border-[#D9B45B] focus:shadow-[4px_4px_0px_#B58B32]'
+                            ? 'border-white'
+                            : 'border-white/15 focus:border-white'
                         }`
-                      : `bg-transparent text-foreground ${
-                          errors.name
-                            ? 'border-red-500 focus:border-red-500'
-                            : isHalloween
-                              ? 'border-foreground/15 focus:border-[#FF7518]'
-                              : isJunglee
-                                ? 'border-foreground/15 focus:border-[#4B5842]'
-                                : 'border-foreground/10 focus:border-black'
-                        }`
+                      : isComic
+                        ? `border-2 bg-[#171717] text-[#FFFFFF] ${
+                            errors.name
+                              ? 'border-[#D9B45B]'
+                              : 'border-[#888888] focus:border-[#D9B45B] focus:shadow-[4px_4px_0px_#B58B32]'
+                          }`
+                        : `border-2 bg-transparent text-foreground ${
+                            errors.name
+                              ? 'border-red-500 focus:border-red-500'
+                              : isHalloween
+                                ? 'border-foreground/15 focus:border-[#FF7518]'
+                                : isJunglee
+                                  ? 'border-foreground/15 focus:border-[#4B5842]'
+                                  : 'border-foreground/10 focus:border-black'
+                          }`
                   }`}
                 />
                 <label
                   htmlFor="contact-name"
                   className={`absolute left-4 top-4 text-sm uppercase tracking-widest transition-all duration-300 pointer-events-none peer-focus:-translate-y-7 peer-focus:text-xs peer-focus:px-2 peer-[:not(:placeholder-shown)]:-translate-y-7 peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:px-2 ${
-                    isComic
-                      ? `peer-focus:bg-[#171717] peer-[:not(:placeholder-shown)]:bg-[#171717] ${
+                    isSpace
+                      ? `peer-focus:bg-[#08080A] peer-[:not(:placeholder-shown)]:bg-[#08080A] ${
                           errors.name
-                            ? 'text-[#D9B45B]'
-                            : 'text-[#888888] peer-focus:text-[#D9B45B]'
+                            ? 'text-[#F4F4F5]'
+                            : 'text-[#A1A1AA] peer-focus:text-white'
                         }`
-                      : `peer-focus:bg-background peer-[:not(:placeholder-shown)]:bg-background ${
-                          errors.name
-                            ? 'text-red-500 peer-focus:text-red-500'
-                            : isHalloween
-                              ? 'text-foreground/45 peer-focus:text-[#FF7518]'
-                              : isJunglee
-                                ? 'text-foreground/45 peer-focus:text-[#4B5842]'
-                                : 'text-foreground/40 peer-focus:text-black'
-                        }`
+                      : isComic
+                        ? `peer-focus:bg-[#171717] peer-[:not(:placeholder-shown)]:bg-[#171717] ${
+                            errors.name
+                              ? 'text-[#D9B45B]'
+                              : 'text-[#888888] peer-focus:text-[#D9B45B]'
+                          }`
+                        : `peer-focus:bg-background peer-[:not(:placeholder-shown)]:bg-background ${
+                            errors.name
+                              ? 'text-red-500 peer-focus:text-red-500'
+                              : isHalloween
+                                ? 'text-foreground/45 peer-focus:text-[#FF7518]'
+                                : isJunglee
+                                  ? 'text-foreground/45 peer-focus:text-[#4B5842]'
+                                  : 'text-foreground/40 peer-focus:text-black'
+                          }`
                   }`}
                 >
                   Your Name
@@ -541,7 +613,11 @@ const ContactSection = () => {
                 {errors.name && (
                   <p
                     className={`mt-1.5 font-mono text-xs font-bold flex items-center gap-1 animate-shake ${
-                      isComic ? 'text-[#D9B45B]' : 'text-red-500'
+                      isSpace
+                        ? 'text-[#F4F4F5]'
+                        : isComic
+                          ? 'text-[#D9B45B]'
+                          : 'text-red-500'
                     }`}
                   >
                     <AlertTriangle className="w-3.5 h-3.5" />
@@ -557,42 +633,54 @@ const ContactSection = () => {
                   type="email"
                   placeholder=" "
                   {...register('email')}
-                  className={`peer w-full border-2 px-4 py-4 focus:outline-none transition-all duration-200 rounded-none ${
-                    isComic
-                      ? `bg-[#171717] text-[#FFFFFF] ${
+                  className={`peer w-full px-4 py-4 focus:outline-none transition-all duration-200 rounded-none ${
+                    isSpace
+                      ? `space-shape-input border bg-[#08080A] text-[#F4F4F5] ${
                           errors.email
-                            ? 'border-[#D9B45B]'
-                            : 'border-[#888888] focus:border-[#D9B45B] focus:shadow-[4px_4px_0px_#B58B32]'
+                            ? 'border-white'
+                            : 'border-white/15 focus:border-white'
                         }`
-                      : `bg-transparent text-foreground ${
-                          errors.email
-                            ? 'border-red-500 focus:border-red-500'
-                            : isHalloween
-                              ? 'border-foreground/15 focus:border-[#FF7518]'
-                              : isJunglee
-                                ? 'border-foreground/15 focus:border-[#4B5842]'
-                                : 'border-foreground/10 focus:border-black'
-                        }`
+                      : isComic
+                        ? `border-2 bg-[#171717] text-[#FFFFFF] ${
+                            errors.email
+                              ? 'border-[#D9B45B]'
+                              : 'border-[#888888] focus:border-[#D9B45B] focus:shadow-[4px_4px_0px_#B58B32]'
+                          }`
+                        : `border-2 bg-transparent text-foreground ${
+                            errors.email
+                              ? 'border-red-500 focus:border-red-500'
+                              : isHalloween
+                                ? 'border-foreground/15 focus:border-[#FF7518]'
+                                : isJunglee
+                                  ? 'border-foreground/15 focus:border-[#4B5842]'
+                                  : 'border-foreground/10 focus:border-black'
+                          }`
                   }`}
                 />
                 <label
                   htmlFor="contact-email"
                   className={`absolute left-4 top-4 text-sm uppercase tracking-widest transition-all duration-300 pointer-events-none peer-focus:-translate-y-7 peer-focus:text-xs peer-focus:px-2 peer-[:not(:placeholder-shown)]:-translate-y-7 peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:px-2 ${
-                    isComic
-                      ? `peer-focus:bg-[#171717] peer-[:not(:placeholder-shown)]:bg-[#171717] ${
+                    isSpace
+                      ? `peer-focus:bg-[#08080A] peer-[:not(:placeholder-shown)]:bg-[#08080A] ${
                           errors.email
-                            ? 'text-[#D9B45B]'
-                            : 'text-[#888888] peer-focus:text-[#D9B45B]'
+                            ? 'text-[#F4F4F5]'
+                            : 'text-[#A1A1AA] peer-focus:text-white'
                         }`
-                      : `peer-focus:bg-background peer-[:not(:placeholder-shown)]:bg-background ${
-                          errors.email
-                            ? 'text-red-500 peer-focus:text-red-500'
-                            : isHalloween
-                              ? 'text-foreground/45 peer-focus:text-[#FF7518]'
-                              : isJunglee
-                                ? 'text-foreground/45 peer-focus:text-[#4B5842]'
-                                : 'text-foreground/40 peer-focus:text-black'
-                        }`
+                      : isComic
+                        ? `peer-focus:bg-[#171717] peer-[:not(:placeholder-shown)]:bg-[#171717] ${
+                            errors.email
+                              ? 'text-[#D9B45B]'
+                              : 'text-[#888888] peer-focus:text-[#D9B45B]'
+                          }`
+                        : `peer-focus:bg-background peer-[:not(:placeholder-shown)]:bg-background ${
+                            errors.email
+                              ? 'text-red-500 peer-focus:text-red-500'
+                              : isHalloween
+                                ? 'text-foreground/45 peer-focus:text-[#FF7518]'
+                                : isJunglee
+                                  ? 'text-foreground/45 peer-focus:text-[#4B5842]'
+                                  : 'text-foreground/40 peer-focus:text-black'
+                          }`
                   }`}
                 >
                   Email Address
@@ -600,7 +688,11 @@ const ContactSection = () => {
                 {errors.email && (
                   <p
                     className={`mt-1.5 font-mono text-xs font-bold flex items-center gap-1 animate-shake ${
-                      isComic ? 'text-[#D9B45B]' : 'text-red-500'
+                      isSpace
+                        ? 'text-[#F4F4F5]'
+                        : isComic
+                          ? 'text-[#D9B45B]'
+                          : 'text-red-500'
                     }`}
                   >
                     <AlertTriangle className="w-3.5 h-3.5" />
@@ -617,42 +709,54 @@ const ContactSection = () => {
                   placeholder=" "
                   maxLength={MAX_MESSAGE_LENGTH}
                   {...register('message')}
-                  className={`peer w-full border-2 px-4 py-4 focus:outline-none transition-all duration-200 resize-none rounded-none ${
-                    isComic
-                      ? `bg-[#171717] text-[#FFFFFF] ${
+                  className={`peer w-full px-4 py-4 focus:outline-none transition-all duration-200 resize-none rounded-none ${
+                    isSpace
+                      ? `space-shape-input border bg-[#08080A] text-[#F4F4F5] ${
                           errors.message
-                            ? 'border-[#D9B45B]'
-                            : 'border-[#888888] focus:border-[#D9B45B] focus:shadow-[4px_4px_0px_#B58B32]'
+                            ? 'border-white'
+                            : 'border-white/15 focus:border-white'
                         }`
-                      : `bg-transparent text-foreground ${
-                          errors.message
-                            ? 'border-red-500 focus:border-red-500'
-                            : isHalloween
-                              ? 'border-foreground/15 focus:border-[#FF7518]'
-                              : isJunglee
-                                ? 'border-foreground/15 focus:border-[#4B5842]'
-                                : 'border-foreground/10 focus:border-black'
-                        }`
+                      : isComic
+                        ? `border-2 bg-[#171717] text-[#FFFFFF] ${
+                            errors.message
+                              ? 'border-[#D9B45B]'
+                              : 'border-[#888888] focus:border-[#D9B45B] focus:shadow-[4px_4px_0px_#B58B32]'
+                          }`
+                        : `border-2 bg-transparent text-foreground ${
+                            errors.message
+                              ? 'border-red-500 focus:border-red-500'
+                              : isHalloween
+                                ? 'border-foreground/15 focus:border-[#FF7518]'
+                                : isJunglee
+                                  ? 'border-foreground/15 focus:border-[#4B5842]'
+                                  : 'border-foreground/10 focus:border-black'
+                          }`
                   }`}
                 />
                 <label
                   htmlFor="contact-message"
                   className={`absolute left-4 top-4 text-sm uppercase tracking-widest transition-all duration-300 pointer-events-none peer-focus:-translate-y-7 peer-focus:text-xs peer-focus:px-2 peer-[:not(:placeholder-shown)]:-translate-y-7 peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:px-2 ${
-                    isComic
-                      ? `peer-focus:bg-[#171717] peer-[:not(:placeholder-shown)]:bg-[#171717] ${
+                    isSpace
+                      ? `peer-focus:bg-[#08080A] peer-[:not(:placeholder-shown)]:bg-[#08080A] ${
                           errors.message
-                            ? 'text-[#D9B45B]'
-                            : 'text-[#888888] peer-focus:text-[#D9B45B]'
+                            ? 'text-[#F4F4F5]'
+                            : 'text-[#A1A1AA] peer-focus:text-white'
                         }`
-                      : `peer-focus:bg-background peer-[:not(:placeholder-shown)]:bg-background ${
-                          errors.message
-                            ? 'text-red-500 peer-focus:text-red-500'
-                            : isHalloween
-                              ? 'text-foreground/45 peer-focus:text-[#FF7518]'
-                              : isJunglee
-                                ? 'text-foreground/45 peer-focus:text-[#4B5842]'
-                                : 'text-foreground/40 peer-focus:text-black'
-                        }`
+                      : isComic
+                        ? `peer-focus:bg-[#171717] peer-[:not(:placeholder-shown)]:bg-[#171717] ${
+                            errors.message
+                              ? 'text-[#D9B45B]'
+                              : 'text-[#888888] peer-focus:text-[#D9B45B]'
+                          }`
+                        : `peer-focus:bg-background peer-[:not(:placeholder-shown)]:bg-background ${
+                            errors.message
+                              ? 'text-red-500 peer-focus:text-red-500'
+                              : isHalloween
+                                ? 'text-foreground/45 peer-focus:text-[#FF7518]'
+                                : isJunglee
+                                  ? 'text-foreground/45 peer-focus:text-[#4B5842]'
+                                  : 'text-foreground/40 peer-focus:text-black'
+                          }`
                   }`}
                 >
                   Message
@@ -662,7 +766,11 @@ const ContactSection = () => {
                     {errors.message && (
                       <p
                         className={`font-mono text-xs font-bold flex items-center gap-1 animate-shake ${
-                          isComic ? 'text-[#D9B45B]' : 'text-red-500'
+                          isSpace
+                            ? 'text-[#F4F4F5]'
+                            : isComic
+                              ? 'text-[#D9B45B]'
+                              : 'text-red-500'
                         }`}
                       >
                         <AlertTriangle className="w-3.5 h-3.5" />
@@ -673,14 +781,18 @@ const ContactSection = () => {
                   <div
                     className={`font-mono text-xs ${
                       messageLength >= MAX_MESSAGE_LENGTH
-                        ? isComic
-                          ? 'text-[#D9B45B] font-bold'
-                          : 'text-red-500 font-bold'
-                        : isComic
-                          ? 'text-[#888888]'
-                          : isJunglee
-                            ? 'text-[#4B5842]'
-                            : 'text-foreground/40'
+                        ? isSpace
+                          ? 'text-[#F4F4F5] font-bold'
+                          : isComic
+                            ? 'text-[#D9B45B] font-bold'
+                            : 'text-red-500 font-bold'
+                        : isSpace
+                          ? 'text-[#A1A1AA]'
+                          : isComic
+                            ? 'text-[#888888]'
+                            : isJunglee
+                              ? 'text-[#4B5842]'
+                              : 'text-foreground/40'
                     }`}
                   >
                     {messageLength} / {MAX_MESSAGE_LENGTH}
@@ -695,20 +807,22 @@ const ContactSection = () => {
                   disabled={isSubmitting || rateLimited}
                   onClick={playClick}
                   className={`w-full group relative flex items-center justify-center gap-3 px-8 py-4 font-mono uppercase tracking-widest overflow-hidden transition-all duration-200 rounded-none ${
-                    isComic
-                      ? 'bg-[#D9B45B] text-[#171717] border-2 border-[#FFFFFF] font-black shadow-[5px_5px_0px_#B58B32] hover:bg-[#B58B32] hover:shadow-[6px_6px_0px_#FFFFFF] hover:-translate-y-0.5'
-                      : isHalloween
-                        ? 'bg-black text-white shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] hover:shadow-[6px_6px_0px_0px_#FF7518] hover:-translate-y-1'
-                        : isJunglee
-                          ? 'bg-black text-white shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] hover:shadow-[6px_6px_0px_0px_#4B5842] hover:-translate-y-1'
-                          : 'bg-black text-white shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,0.5)] hover:-translate-y-1'
+                    isSpace
+                      ? 'space-shape-pill-cta bg-[#F4F4F5] text-[#08080A] border border-[#F4F4F5] font-black hover:bg-[#08080A] hover:text-[#F4F4F5] hover:border-white'
+                      : isComic
+                        ? 'bg-[#D9B45B] text-[#171717] border-2 border-[#FFFFFF] font-black shadow-[5px_5px_0px_#B58B32] hover:bg-[#B58B32] hover:shadow-[6px_6px_0px_#FFFFFF] hover:-translate-y-0.5'
+                        : isHalloween
+                          ? 'bg-black text-white shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] hover:shadow-[6px_6px_0px_0px_#FF7518] hover:-translate-y-1'
+                          : isJunglee
+                            ? 'bg-black text-white shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] hover:shadow-[6px_6px_0px_0px_#4B5842] hover:-translate-y-1'
+                            : 'bg-black text-white shadow-[6px_6px_0px_0px_rgba(0,0,0,0.2)] hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,0.5)] hover:-translate-y-1'
                   } active:scale-95 active:shadow-none disabled:opacity-75 disabled:cursor-not-allowed disabled:transform-none`}
                 >
                   {isSubmitting ? (
                     <>
                       <span
                         className={`relative z-10 font-bold transition-colors duration-300 ${
-                          isComic ? '' : 'group-hover:text-black'
+                          isComic || isSpace ? '' : 'group-hover:text-black'
                         }`}
                       >
                         {isComic
@@ -719,7 +833,7 @@ const ContactSection = () => {
                       </span>
                       <Loader2
                         className={`w-4 h-4 relative z-10 animate-spin transition-colors duration-300 ${
-                          isComic ? '' : 'group-hover:text-black'
+                          isComic || isSpace ? '' : 'group-hover:text-black'
                         }`}
                       />
                     </>
@@ -727,14 +841,14 @@ const ContactSection = () => {
                     <>
                       <span
                         className={`relative z-10 font-bold transition-colors duration-300 ${
-                          isComic ? '' : 'group-hover:text-black'
+                          isComic || isSpace ? '' : 'group-hover:text-black'
                         }`}
                       >
                         Wait {cooldownSeconds}s
                       </span>
                       <Loader2
                         className={`w-4 h-4 relative z-10 animate-spin transition-colors duration-300 ${
-                          isComic ? '' : 'group-hover:text-black'
+                          isComic || isSpace ? '' : 'group-hover:text-black'
                         }`}
                       />
                     </>
@@ -742,7 +856,7 @@ const ContactSection = () => {
                     <>
                       <span
                         className={`relative z-10 font-black tracking-wider transition-colors duration-300 ${
-                          isComic ? '' : 'group-hover:text-black'
+                          isComic || isSpace ? '' : 'group-hover:text-black'
                         }`}
                       >
                         {isComic
@@ -753,12 +867,12 @@ const ContactSection = () => {
                       </span>
                       <Send
                         className={`w-4 h-4 relative z-10 group-hover:translate-x-1 transition-all duration-300 ${
-                          isComic ? '' : 'group-hover:text-black'
+                          isComic || isSpace ? '' : 'group-hover:text-black'
                         }`}
                       />
                     </>
                   )}
-                  {!isComic && (
+                  {!isComic && !isSpace && (
                     <div className="absolute inset-0 bg-white translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
                   )}
                 </button>
