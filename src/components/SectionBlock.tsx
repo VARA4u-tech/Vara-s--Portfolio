@@ -2,8 +2,9 @@ import { useRef, type ReactNode } from 'react';
 import { gsap } from '@/lib/gsap';
 import { useGSAPContext } from '@/hooks/useGSAPContext';
 import { useScrambleText } from '@/hooks/useScrambleText';
-import { useComic, useHalloween, useJunglee } from '@/context/ThemeContext';
+import { useTheme } from '@/context/ThemeContext';
 import ZenSectionAccent from '@zen-private/ZenSectionAccent';
+import SpaceSectionAccent from '@space-private/SpaceSectionAccent';
 
 interface SectionBlockProps {
   id: string;
@@ -23,9 +24,7 @@ const COMIC_CHAPTER_KICKERS: Record<string, string> = {
 
 const SectionBlock = ({ id, title, children }: SectionBlockProps) => {
   const sectionRef = useRef<HTMLElement>(null);
-  const { isComic } = useComic();
-  const { isHalloween } = useHalloween();
-  const { isJunglee } = useJunglee();
+  const { isComic, isHalloween, isJunglee, isSpace } = useTheme();
   const { ref: titleRef, scramble } = useScrambleText<HTMLHeadingElement>({
     duration: 750,
     fps: 28,
@@ -36,10 +35,54 @@ const SectionBlock = ({ id, title, children }: SectionBlockProps) => {
       const section = sectionRef.current;
       if (!section) return;
 
+      const titleEl = section.querySelector<HTMLElement>('.gsap-section-title');
+      if (!titleEl) return;
+
+      if (isSpace) {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          gsap.set(titleEl, {
+            opacity: 1,
+            x: 0,
+            clipPath: 'none',
+            webkitClipPath: 'none',
+          });
+          return;
+        }
+        // Space: horizontal telemetry scan-wipe + precision optical settle
+        gsap.fromTo(
+          titleEl,
+          {
+            clipPath: 'inset(0 100% 0 0)',
+            webkitClipPath: 'inset(0 100% 0 0)',
+            x: -18,
+            opacity: 0.25,
+          },
+          {
+            clipPath: 'inset(0 0% 0 0)',
+            webkitClipPath: 'inset(0 0% 0 0)',
+            x: 0,
+            opacity: 1,
+            duration: 0.9,
+            ease: 'power3.out',
+            force3D: true,
+            clearProps: 'clipPath,webkitClipPath,transform,opacity',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top 86%',
+              once: true,
+              onEnter: () => {
+                setTimeout(scramble, 150);
+              },
+            },
+          },
+        );
+        return;
+      }
+
       // Section title — masked slide-up + triggers scramble
       // Zen: slower, softer ease — ink emerging on paper, not snapping into view
       gsap.fromTo(
-        section.querySelector('.gsap-section-title'),
+        titleEl,
         { yPercent: 100 },
         {
           yPercent: 0,
@@ -59,7 +102,7 @@ const SectionBlock = ({ id, title, children }: SectionBlockProps) => {
       );
     },
     sectionRef,
-    [id, isJunglee],
+    [id, isJunglee, isSpace],
   );
 
   const kicker = COMIC_CHAPTER_KICKERS[id];
@@ -87,7 +130,13 @@ const SectionBlock = ({ id, title, children }: SectionBlockProps) => {
           {title}
           <span
             className={
-              isHalloween ? 'text-[#FF7518]' : isJunglee ? 'text-[#4B5842]' : ''
+              isSpace
+                ? 'text-white/45'
+                : isHalloween
+                  ? 'text-[#FF7518]'
+                  : isJunglee
+                    ? 'text-[#4B5842]'
+                    : ''
             }
           >
             .
@@ -108,9 +157,17 @@ const SectionBlock = ({ id, title, children }: SectionBlockProps) => {
             <span className="zen-section-rule h-px w-6 bg-[#8A9A86] opacity-40" />
           </div>
         )}
+        {isSpace && (
+          <div aria-hidden="true" className="mt-2 flex items-center gap-2">
+            <span className="h-px w-12 bg-white/60" />
+            <span className="w-1.5 h-1.5 rounded-full border border-white/75" />
+            <span className="h-px w-6 bg-white/20" />
+          </div>
+        )}
       </div>
       <div>{children}</div>
       <ZenSectionAccent sectionId={id} />
+      <SpaceSectionAccent sectionId={id} />
     </section>
   );
 };
