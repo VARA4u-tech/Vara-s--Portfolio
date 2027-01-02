@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Terminal from '@/components/Terminal';
 import { bestScore, resolveCommand } from '@/components/terminal/commands';
-import { ThemeProvider } from '@/context/ThemeContext';
+import { ThemeProvider } from '@/context/ThemeProvider';
 import { PROJECTS } from '@/data/projects';
 
 vi.mock('@/hooks/useSoundEffects', () => ({
@@ -75,6 +75,7 @@ describe('portfolio shell', () => {
       ['zen', 'junglee'],
       ['retro comic', 'comic'],
       ['halloween', 'halloween'],
+      ['space', 'space'],
       ['classic', 'default'],
     ]) {
       send('theme ' + command);
