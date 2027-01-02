@@ -3,7 +3,7 @@ import { playClick, playHover } from '@/hooks/useSoundEffects';
 import { useLenis } from 'lenis/react';
 import ThemeSelector from './ThemeSelector';
 import PreferencesPopover from './PreferencesPopover';
-import { useComic, useHalloween, useJunglee } from '@/context/ThemeContext';
+import { useTheme } from '@/context/ThemeContext';
 import { gsap, ScrollTrigger } from '@/lib/gsap';
 import { useGSAPContext } from '@/hooks/useGSAPContext';
 
@@ -20,9 +20,7 @@ const links = [
 
 const Navbar = () => {
   const [open, setOpen] = useState(false);
-  const { isComic } = useComic();
-  const { isHalloween } = useHalloween();
-  const { isJunglee } = useJunglee();
+  const { isComic, isHalloween, isJunglee, isSpace } = useTheme();
   const lenis = useLenis();
   const navRef = useRef<HTMLElement>(null);
 
@@ -132,11 +130,13 @@ const Navbar = () => {
               <a
                 href={link.href}
                 className={`nav-link px-2 xl:px-3 py-1 active:opacity-50 transition-all whitespace-nowrap ${
-                  isJunglee
-                    ? 'hover:text-[#4B5842]'
-                    : isHalloween
-                      ? 'hover:text-[#FF7518]'
-                      : ''
+                  isSpace
+                    ? 'border-b border-transparent hover:border-white'
+                    : isJunglee
+                      ? 'hover:text-[#4B5842]'
+                      : isHalloween
+                        ? 'hover:text-[#FF7518]'
+                        : ''
                 }`}
                 onClick={(e) => {
                   playClick();
@@ -155,13 +155,15 @@ const Navbar = () => {
               {i < links.length - 1 && (
                 <span
                   className={`font-bold mx-0.5 xl:mx-1 text-xs select-none ${
-                    isComic
-                      ? 'text-[#888888]'
-                      : isHalloween
-                        ? 'text-[#FF7518]/65'
-                        : isJunglee
-                          ? 'text-[#4B5842]/60'
-                          : 'text-foreground/60'
+                    isSpace
+                      ? 'text-white/25'
+                      : isComic
+                        ? 'text-[#888888]'
+                        : isHalloween
+                          ? 'text-[#FF7518]/65'
+                          : isJunglee
+                            ? 'text-[#4B5842]/60'
+                            : 'text-foreground/60'
                   }`}
                 >
                   |
@@ -212,11 +214,13 @@ const Navbar = () => {
                 key={link.href}
                 href={link.href}
                 className={`nav-link text-sm tracking-[0.3em] active:scale-95 transition-all ${
-                  isHalloween
-                    ? 'hover:text-[#FF7518]'
-                    : isJunglee
-                      ? 'hover:text-[#4B5842]'
-                      : ''
+                  isSpace
+                    ? 'border-b border-transparent hover:border-white'
+                    : isHalloween
+                      ? 'hover:text-[#FF7518]'
+                      : isJunglee
+                        ? 'hover:text-[#4B5842]'
+                        : ''
                 }`}
                 onClick={(e) => {
                   playClick();

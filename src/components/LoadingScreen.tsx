@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLenis } from 'lenis/react';
 import { gsap } from '@/lib/gsap';
 import { useGSAPContext } from '@/hooks/useGSAPContext';
@@ -65,6 +65,17 @@ const THEME_PALETTES: Record<SiteTheme, PreloaderPalette> = {
     colEdge: 'rgba(138, 154, 134, 0.075)',
     label: 'ZEN BOTANICAL // WASHI',
   },
+  space: {
+    front: '#08080A',
+    back: '#27272A',
+    accent: '#FFFFFF',
+    accentEdge: 'rgba(255, 255, 255, 0.34)',
+    text: '#F4F4F5',
+    muted: 'rgba(161, 161, 170, 0.72)',
+    seam: 'rgba(255, 255, 255, 0.16)',
+    colEdge: 'rgba(255, 255, 255, 0.05)',
+    label: 'PORTFOLIO // SPACE',
+  },
 };
 
 const getStairColumnCount = (): number => {
@@ -110,12 +121,12 @@ const LoadingScreen = ({ onComplete }: LoadingScreenProps) => {
     };
   }, [lenis]);
 
-  const finishOnce = () => {
+  const finishOnce = useCallback(() => {
     if (hasCompletedRef.current) return;
     hasCompletedRef.current = true;
     lenis?.start();
     onCompleteRef.current();
-  };
+  }, [lenis]);
 
   // Optional Escape key skip
   useEffect(() => {
